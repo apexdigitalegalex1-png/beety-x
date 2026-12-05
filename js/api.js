@@ -21,7 +21,7 @@
   function makeErr(code, message, details) { var e = new Error(message); e.code = code; e.details = details; return e; }
 
   var Auth = {
-    register: function (p) { return call('auth.register', p); },
+    register: async function (p) { var d = await call('auth.register', p); if (d && d.session) setToken(d.session.token); return d; },
     verify: async function (p) { var d = await call('auth.verifyRegistration', p); setToken(d.session.token); return d; },
     login: async function (p) { var d = await call('auth.login', p); setToken(d.session.token); return d; },
     logout: async function () { try { await call('auth.logout'); } finally { setToken(null); } },
