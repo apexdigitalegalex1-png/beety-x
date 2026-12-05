@@ -206,3 +206,5 @@ a{transition:color .15s}
 .auth-hero .hero-logo{border-radius:20px;box-shadow:0 8px 28px #0005;animation:float 5s ease-in-out infinite}
 .auth{animation:rise .6s both}
 @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none}.loader-logo,.loader-bar i,.art-main,.art-float,.art-logo,.blob,.hero-copy>*,.hero-search,.hero-art{animation:none!important}html{scroll-behavior:auto}}
+
+.status{display:block;font-size:.82rem;margin-top:.25rem;min-height:1.1em;color:var(--muted)}.status.good{color:var(--ok);font-weight:700}.status.bad{color:var(--bad)}
