@@ -63,6 +63,7 @@
     message(MSG[e && e.code] || 'حدث خطأ غير متوقع. حاول مرة أخرى.');
   }
   function data(f) { var o = {}; new FormData(f).forEach(function (v, k) { if (v !== '') o[k] = String(v).trim(); }); return o; }
+  function home(r) { var role = r && r.user && r.user.role; return (role === 'admin' || role === 'super_admin') ? 'admin.html' : 'account.html'; }
   function device() { return navigator.userAgent.slice(0, 100); }
 
   async function submit(form, btn, work) {
@@ -82,7 +83,7 @@
   $('loginForm').onsubmit = function (e) {
     e.preventDefault();
     submit(e.target, sub(e.target), async function () {
-      var p = data(e.target); p.device = device(); await BX.Auth.login(p); location.href = 'account.html';
+      var p = data(e.target); p.device = device(); var r = await BX.Auth.login(p); location.href = home(r);
     });
   };
 
@@ -91,7 +92,7 @@
     submit(e.target, sub(e.target), async function () {
       var p = data(e.target); p.device = device();
       var r = await BX.Auth.register(p);
-      if (r && r.session) { location.href = 'account.html'; return; }          // SMS code switched off on the server
+      if (r && r.session) { location.href = home(r); return; }          // SMS code switched off on the server
       pending = p.phone; pendingPw = p.password; show('otpForm');             // SMS code required
       message(r && r.devOtp ? 'رمز التجربة: ' + r.devOtp : 'تم إرسال الرمز إلى هاتفك.', true);
     });

@@ -1,23 +1,206 @@
+/* Admin dashboard. All data is inserted with textContent. Permissions are enforced by the server (auth:'admin'); this page only hides what the server would refuse. */
 (function () {
+  'use strict';
   var $ = function (i) { return document.getElementById(i); };
-  async function load() {
-    var s = await UI.guard(function () { return BX.call('admin.stats'); });
-    if (!s) { return; }
-    $('stats').textContent = 'Users: ' + s.users + ' · Open tickets: ' + s.openTickets + ' · Pending payments: ' + s.pendingPayments + ' · ' + JSON.stringify(s.propertiesByStatus);
-    var p = await UI.guard(function () { return BX.call('admin.property.pending'); });
-    var box = $('pending'); box.textContent = '';
-    (p ? p.items : []).forEach(function (x) {
-      var row = UI.el('div', { class: 'row' }, [UI.el('span', { text: x.title + ' · ' + x.price + ' · ' + x.addressPrivate })]);
-      ['approve', 'reject'].forEach(function (d) { var b = UI.el('button', { class: 'primary', text: d }); b.onclick = function () { UI.guard(async function () { await BX.call('admin.property.moderate', { id: x.id, decision: d, verified: d === 'approve' }); load(); }); }; row.appendChild(b); });
-      box.appendChild(row);
-    });
-    var pay = await UI.guard(function () { return BX.call('admin.payment.pending'); });
-    var pb = $('pays'); pb.textContent = '';
-    (pay ? pay.items : []).forEach(function (x) {
-      var row = UI.el('div', { class: 'row' }, [UI.el('span', { text: x.amount + ' EGP · ref ' + x.gatewayRef })]);
-      ['approve', 'reject'].forEach(function (d) { var b = UI.el('button', { class: 'primary', text: d }); b.onclick = function () { UI.guard(async function () { await BX.call('admin.payment.review', { paymentId: x.id, decision: d }); load(); }); }; row.appendChild(b); });
-      pb.appendChild(row);
-    });
+  var el = function (t, a, c) { return UI.el(t, a, c); };
+  var current = 'overview';
+
+  var STATUS_AR = { pending_review: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض', draft: 'مسودة', active: 'نشط', suspended: 'موقوف', pending: 'معلّق', open: 'مفتوحة', closed: 'مغلقة', sold: 'تم البيع', rented: 'تم التأجير', deleted: 'محذوف' };
+  var ROLE_AR = { user: 'مستخدم', admin: 'أدمن', super_admin: 'مدير عام' };
+  var TYPE_AR = { apartment: 'شقة', villa: 'فيلا', land: 'أرض', office: 'مكتب', shop: 'محل', chalet: 'شاليه', building: 'عمارة', other: 'أخرى' };
+  var SECTIONS = [
+    ['overview', 'نظرة عامة'], ['listings', 'مراجعة العقارات'], ['payments', 'المدفوعات'], ['users', 'المستخدمون'],
+    ['plans', 'الباقات'], ['coupons', 'الكوبونات'], ['settings', 'إعدادات الموقع'], ['audit', 'سجل النشاط']
+  ];
+
+  function ar(map, k) { return map[k] || k || '—'; }
+  function money(n) { return Number(n || 0).toLocaleString('ar-EG') + ' ج.م'; }
+  function when(iso) { if (!iso) return '—'; var d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }); }
+  function badge(text, kind) { return el('span', { class: 'badge ' + (kind || ''), text: text }); }
+  function empty(msg) { return el('p', { class: 'empty', text: msg }); }
+  function card(title, kids) { return el('section', { class: 'box adm-card' }, [el('h2', { text: title })].concat(kids || [])); }
+  function msg(text, bad) { UI.toast(text, bad); }
+  function errMsg(e) {
+    var m = { FORBIDDEN: 'غير مسموح لك بهذا الإجراء.', NOT_FOUND: 'العنصر غير موجود.', RATE_LIMITED: 'محاولات كثيرة، انتظر دقيقة.', UNAUTHENTICATED: 'انتهت الجلسة، سجّل الدخول من جديد.', VALIDATION_FAILED: 'تحقق من القيم المدخلة.' };
+    return m[e && e.code] || (e && e.message) || 'حدث خطأ.';
   }
-  document.addEventListener('DOMContentLoaded', load);
+  async function run(fn) { try { return await fn(); } catch (e) { if (e.code === 'UNAUTHENTICATED') { location.href = 'login.html'; return null; } msg(errMsg(e), true); return null; } }
+  function field(label, input) { return el('div', { class: 'field' }, [el('label', { text: label }), input]); }
+  function input(name, type, ph, extra) { var i = el('input', Object.assign({ name: name, type: type || 'text', placeholder: ph || '' }, extra || {})); return i; }
+  function table(heads, rows) {
+    var thead = el('thead', {}, [el('tr', {}, heads.map(function (h) { return el('th', { text: h }); }))]);
+    var tbody = el('tbody', {}, rows.map(function (r) { return el('tr', {}, r.map(function (c) { var td = el('td'); if (c && c.nodeType) td.appendChild(c); else td.textContent = c == null || c === '' ? '—' : c; return td; })); }));
+    return el('div', { class: 'tbl-wrap' }, [el('table', { class: 'tbl' }, [thead, tbody])]);
+  }
+  function btn(text, cls, fn) { var b = el('button', { type: 'button', class: cls || 'ghost', text: text }); b.onclick = function () { b.disabled = true; Promise.resolve(fn()).finally(function () { b.disabled = false; }); }; return b; }
+
+  // ---------- sections ----------
+  var VIEWS = {};
+
+  VIEWS.overview = async function (root) {
+    var s = await run(function () { return BX.call('admin.stats'); }); if (!s) return;
+    var by = s.propertiesByStatus || {}, total = Object.keys(by).reduce(function (a, k) { return a + by[k]; }, 0);
+    var grid = el('div', { class: 'stats' });
+    [['المستخدمون', s.users], ['إجمالي العقارات', total], ['بانتظار المراجعة', by.pending_review || 0], ['مدفوعات معلّقة', s.pendingPayments], ['تذاكر مفتوحة', s.openTickets]].forEach(function (x) {
+      grid.appendChild(el('div', { class: 'stat' }, [el('strong', { text: String(x[1] == null ? 0 : x[1]) }), el('span', { text: x[0] })]));
+    });
+    root.appendChild(grid);
+    var rows = Object.keys(by).map(function (k) { return [badge(ar(STATUS_AR, k), k), String(by[k])]; });
+    root.appendChild(card('العقارات حسب الحالة', [rows.length ? table(['الحالة', 'العدد'], rows) : empty('لا توجد عقارات بعد.')]));
+    if ((by.pending_review || 0) > 0 || s.pendingPayments > 0) {
+      var todo = el('div', { class: 'row' });
+      if (by.pending_review) todo.appendChild(btn('مراجعة ' + by.pending_review + ' عقار', 'primary', function () { go('listings'); }));
+      if (s.pendingPayments) todo.appendChild(btn('مراجعة ' + s.pendingPayments + ' دفعة', 'primary', function () { go('payments'); }));
+      root.appendChild(card('مطلوب منك', [todo]));
+    }
+  };
+
+  VIEWS.listings = async function (root) {
+    var r = await run(function () { return BX.call('admin.property.pending'); }); if (!r) return;
+    if (!r.items.length) { root.appendChild(card('العقارات المعلّقة', [empty('لا توجد عقارات بانتظار المراجعة.')])); return; }
+    r.items.forEach(function (p) {
+      var note = el('input', { type: 'text', maxlength: '500', placeholder: 'ملاحظة للمالك (مطلوبة عند الرفض)' });
+      var ver = el('input', { type: 'checkbox', id: 'v_' + p.id });
+      var line = function (k, v) { return el('div', { class: 'kv' }, [el('span', { class: 'muted', text: k }), el('span', { text: v == null || v === '' ? '—' : String(v) })]); };
+      var decide = function (d) {
+        return async function () {
+          if (d === 'reject' && !note.value.trim()) { msg('اكتب سبب الرفض أولًا.', true); return; }
+          var ok = await run(function () { return BX.call('admin.property.moderate', { id: p.id, decision: d, note: note.value.trim() || undefined, verified: d === 'approve' && ver.checked }); });
+          if (ok) { msg(d === 'approve' ? 'تم اعتماد العقار.' : 'تم رفض العقار.'); render(); }
+        };
+      };
+      root.appendChild(el('article', { class: 'box adm-card' }, [
+        el('h2', { text: p.title }),
+        el('div', { class: 'kvs' }, [line('النوع', ar(TYPE_AR, p.propertyType) + ' · ' + (p.listingType === 'rent' ? 'إيجار' : 'بيع')), line('السعر', money(p.price)), line('المحافظة', p.governorateId), line('الغرف', p.bedrooms), line('المساحة', p.sizeM2 ? p.sizeM2 + ' م²' : ''), line('العنوان (خاص)', p.addressPrivate), line('تاريخ الإضافة', when(p.createdAt))]),
+        el('p', { class: 'desc', text: p.description || '' }),
+        el('div', { class: 'row gap' }, [el('label', { class: 'chk', for: 'v_' + p.id }, [ver, el('span', { text: ' تم التحقق من المستندات (شارة التوثيق)' })])]),
+        note,
+        el('div', { class: 'row gap' }, [btn('اعتماد ونشر', 'primary', decide('approve')), btn('رفض', 'danger', decide('reject'))])
+      ]));
+    });
+  };
+
+  VIEWS.payments = async function (root) {
+    var r = await run(function () { return BX.call('admin.payment.pending'); }); if (!r) return;
+    if (!r.items.length) { root.appendChild(card('المدفوعات المعلّقة', [empty('لا توجد مدفوعات بانتظار المراجعة.')])); return; }
+    var rows = r.items.map(function (x) {
+      var act = el('div', { class: 'row' }, [
+        btn('تأكيد', 'primary', async function () { if (await run(function () { return BX.call('admin.payment.review', { paymentId: x.id, decision: 'approve' }); })) { msg('تم تأكيد الدفع وتفعيل الاشتراك.'); render(); } }),
+        btn('رفض', 'danger', async function () { if (await run(function () { return BX.call('admin.payment.review', { paymentId: x.id, decision: 'reject' }); })) { msg('تم رفض الدفعة.'); render(); } })
+      ]);
+      return [x.userName, x.userPhone, x.planName, money(x.amount), x.gatewayRef, when(x.createdAt), act];
+    });
+    root.appendChild(card('المدفوعات المعلّقة', [table(['العميل', 'الهاتف', 'الباقة', 'المبلغ', 'المرجع', 'التاريخ', 'إجراء'], rows)]));
+  };
+
+  VIEWS.users = async function (root) {
+    var q = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو رقم الهاتف', maxlength: '80' });
+    var out = el('div');
+    async function load() {
+      var r = await run(function () { return BX.call('admin.user.list', { q: q.value.trim() || undefined, limit: 100 }); }); if (!r) return;
+      out.textContent = '';
+      if (!r.items.length) { out.appendChild(empty('لا يوجد مستخدمون مطابقون.')); return; }
+      out.appendChild(el('p', { class: 'muted', text: 'الإجمالي: ' + r.total + (r.total > r.items.length ? ' (يعرض أول ' + r.items.length + ')' : '') }));
+      out.appendChild(table(['الاسم', 'الهاتف', 'البريد', 'الدور', 'الحالة', 'التسجيل', 'إجراء'], r.items.map(function (u) {
+        var protectedRow = u.role === 'super_admin';
+        var next = u.status === 'suspended' ? 'active' : 'suspended';
+        var b = protectedRow ? el('span', { class: 'muted', text: '—' }) : btn(next === 'suspended' ? 'إيقاف' : 'تفعيل', next === 'suspended' ? 'danger' : 'primary', async function () {
+          if (await run(function () { return BX.call('admin.user.setStatus', { userId: u.id, status: next }); })) { msg('تم التحديث.'); load(); }
+        });
+        return [u.name, u.phone, u.email, ar(ROLE_AR, u.role), badge(ar(STATUS_AR, u.status), u.status), when(u.createdAt), b];
+      })));
+    }
+    q.oninput = UI.debounce(load, 350);
+    root.appendChild(card('المستخدمون', [q, out])); load();
+  };
+
+  VIEWS.plans = async function (root) {
+    var r = await run(function () { return BX.call('plan.list'); });
+    var items = (r && r.items) || [];
+    root.appendChild(card('الباقات الحالية', [items.length ? table(['الاسم', 'السعر', 'المدة', 'حد العقارات', 'الحالة'], items.map(function (p) { return [p.name, money(p.priceEgp), p.durationDays + ' يوم', p.listingLimit, badge(p.active === false || p.active === 'FALSE' ? 'متوقفة' : 'نشطة', 'active')]; })) : empty('لا توجد باقات. أضف أول باقة من النموذج.')]));
+    var f = el('form', { class: 'adm-form', novalidate: 'novalidate' }, [
+      field('اسم الباقة', input('name', 'text', 'مثال: الباقة الذهبية', { required: 'required', maxlength: '60' })),
+      field('السعر (ج.م)', input('priceEgp', 'number', '0', { min: '0', step: '0.01', required: 'required' })),
+      field('المدة (أيام)', input('durationDays', 'number', '30', { min: '1', required: 'required' })),
+      field('عدد العقارات المسموح', input('listingLimit', 'number', '10', { min: '1', required: 'required' })),
+      el('button', { type: 'submit', class: 'primary', text: 'إضافة الباقة' })
+    ]);
+    f.onsubmit = async function (e) {
+      e.preventDefault(); var d = new FormData(f);
+      var p = { name: String(d.get('name')).trim(), priceEgp: Number(d.get('priceEgp')), durationDays: parseInt(d.get('durationDays'), 10), listingLimit: parseInt(d.get('listingLimit'), 10), active: true };
+      if (!p.name || isNaN(p.priceEgp) || isNaN(p.durationDays) || isNaN(p.listingLimit)) { msg('أكمل كل الحقول بقيم صحيحة.', true); return; }
+      if (await run(function () { return BX.call('admin.plan.create', p); })) { msg('تمت إضافة الباقة.'); render(); }
+    };
+    root.appendChild(card('إضافة باقة', [f]));
+  };
+
+  VIEWS.coupons = async function (root) {
+    var r = await run(function () { return BX.call('admin.coupon.list'); });
+    var items = (r && r.items) || [];
+    root.appendChild(card('الكوبونات', [items.length ? table(['الكود', 'النوع', 'القيمة', 'الحد الأقصى', 'ينتهي', 'الحالة'], items.map(function (c) { return [c.code, c.discountType === 'percent' ? 'نسبة %' : 'مبلغ ثابت', c.discountValue, Number(c.maxUses) ? c.maxUses : 'بلا حد', c.expiresAt ? when(c.expiresAt) : 'بلا انتهاء', badge(c.active === false || c.active === 'FALSE' ? 'معطّل' : 'فعّال', 'active')]; })) : empty('لا توجد كوبونات.')]));
+    var type = el('select', { name: 'discountType' }, [el('option', { value: 'percent', text: 'نسبة مئوية %' }), el('option', { value: 'fixed', text: 'مبلغ ثابت (ج.م)' })]);
+    var f = el('form', { class: 'adm-form', novalidate: 'novalidate' }, [
+      field('الكود (حروف إنجليزية كبيرة وأرقام)', input('code', 'text', 'WELCOME10', { required: 'required', maxlength: '40', dir: 'ltr' })),
+      field('نوع الخصم', type),
+      field('قيمة الخصم', input('discountValue', 'number', '10', { min: '0', step: '0.01', required: 'required' })),
+      field('أقصى عدد استخدامات (0 = بلا حد)', input('maxUses', 'number', '0', { min: '0' })),
+      field('تاريخ الانتهاء (اختياري)', input('expiresAt', 'date', '')),
+      el('button', { type: 'submit', class: 'primary', text: 'إنشاء الكوبون' })
+    ]);
+    f.onsubmit = async function (e) {
+      e.preventDefault(); var d = new FormData(f), code = String(d.get('code')).trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{3,40}$/.test(code)) { msg('الكود: 3 أحرف على الأقل، حروف إنجليزية كبيرة وأرقام فقط.', true); return; }
+      var v = Number(d.get('discountValue')); if (isNaN(v) || v <= 0 || (d.get('discountType') === 'percent' && v > 100)) { msg('قيمة الخصم غير صحيحة.', true); return; }
+      var p = { code: code, discountType: String(d.get('discountType')), discountValue: v, maxUses: parseInt(d.get('maxUses') || '0', 10) || 0, active: true };
+      if (d.get('expiresAt')) p.expiresAt = new Date(d.get('expiresAt') + 'T23:59:59').toISOString();
+      if (await run(function () { return BX.call('admin.coupon.create', p); })) { msg('تم إنشاء الكوبون.'); render(); }
+    };
+    root.appendChild(card('كوبون جديد', [f]));
+  };
+
+  VIEWS.settings = async function (root) {
+    var f = el('form', { class: 'adm-form', novalidate: 'novalidate' }, [
+      el('p', { class: 'muted', text: 'أضف أو عدّل إعدادًا بالمفتاح. أمثلة: freeListingLimit (عدد العقارات المجانية)، siteName، contactPhone. الإعدادات "العامة" تظهر للزوار.' }),
+      field('المفتاح', input('key', 'text', 'freeListingLimit', { required: 'required', maxlength: '60', dir: 'ltr' })),
+      field('القيمة', input('value', 'text', '2', { maxlength: '1000' })),
+      el('label', { class: 'chk' }, [el('input', { type: 'checkbox', name: 'isPublic' }), el('span', { text: ' إعداد عام (يظهر للزوار)' })]),
+      el('button', { type: 'submit', class: 'primary', text: 'حفظ الإعداد' })
+    ]);
+    f.onsubmit = async function (e) {
+      e.preventDefault(); var d = new FormData(f), k = String(d.get('key')).trim();
+      if (!/^[a-zA-Z0-9_.]{2,60}$/.test(k)) { msg('المفتاح: حروف إنجليزية وأرقام و _ . فقط.', true); return; }
+      if (await run(function () { return BX.call('admin.settings.upsert', { key: k, value: String(d.get('value') || ''), isPublic: d.get('isPublic') === 'on' }); })) { msg('تم الحفظ.'); f.reset(); }
+    };
+    root.appendChild(card('إعدادات الموقع', [f]));
+  };
+
+  VIEWS.audit = async function (root) {
+    var r = await run(function () { return BX.call('admin.audit.list', { limit: 100 }); }); if (!r) return;
+    root.appendChild(card('آخر 100 إجراء إداري', [r.items.length ? table(['الوقت', 'الإجراء', 'الهدف', 'المعرّف', 'المنفّذ'], r.items.map(function (a) { return [when(a.createdAt), a.action, a.targetType, a.targetId, a.actorId]; })) : empty('لا يوجد نشاط مسجّل.')]));
+  };
+
+  // ---------- shell ----------
+  async function render() {
+    var root = $('panel'); root.textContent = ''; root.appendChild(el('div', { class: 'skeleton' }));
+    var fresh = el('div');
+    await VIEWS[current](fresh);
+    root.textContent = ''; root.appendChild(fresh);
+    $('title').textContent = (SECTIONS.filter(function (s) { return s[0] === current; })[0] || [])[1] || '';
+    Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('active', b.getAttribute('data-k') === current); });
+  }
+  function go(k) { current = k; try { history.replaceState(null, '', '#' + k); } catch (e) {} $('side').classList.remove('open'); render(); }
+
+  async function boot() {
+    if (!BX.Auth.isLoggedIn()) { location.href = 'login.html'; return; }
+    var me; try { me = await BX.Auth.me(); } catch (e) { location.href = 'login.html'; return; }
+    if (!me || (me.role !== 'admin' && me.role !== 'super_admin')) { $('denied').hidden = false; document.querySelector('.adm').hidden = true; return; }
+    $('who').textContent = me.name + ' · ' + ar(ROLE_AR, me.role);
+    SECTIONS.forEach(function (s) { var b = el('button', { type: 'button', class: 'nav-item', 'data-k': s[0], text: s[1] }); b.onclick = function () { go(s[0]); }; $('nav').appendChild(b); });
+    $('menu').onclick = function () { $('side').classList.toggle('open'); };
+    $('refresh').onclick = render;
+    $('out').onclick = async function () { try { await BX.Auth.logout(); } catch (e) {} location.href = 'index.html'; };
+    var h = (location.hash || '').slice(1); if (VIEWS[h]) current = h;
+    render();
+  }
+  document.addEventListener('DOMContentLoaded', boot);
 })();
