@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /account.html
+Sitemap: https://REPLACE_USER.github.io/REPLACE_REPO/sitemap.xml
