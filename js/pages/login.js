@@ -10,6 +10,7 @@
     ACCOUNT_LOCKED: 'تم إيقاف المحاولات مؤقتًا بسبب كثرة الأخطاء. حاول لاحقًا.',
     ACCOUNT_INACTIVE: 'هذا الحساب غير مفعّل أو موقوف.',
     PHONE_TAKEN: 'هذا الرقم مسجّل بالفعل. جرّب تسجيل الدخول.',
+    USERNAME_TAKEN: 'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.',
     RATE_LIMITED: 'محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.',
     OTP_INVALID: 'الرمز غير صحيح أو انتهت صلاحيته.',
     SMS_NOT_CONFIGURED: 'خدمة الرسائل غير مفعّلة حاليًا.',
@@ -25,7 +26,9 @@
     phone: 'رقم الهاتف غير صحيح. اكتب رقمًا مصريًا مثل 01012345678.',
     email: 'البريد الإلكتروني غير صحيح.',
     password: 'كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حروف وأرقام.',
-    name: 'اكتب اسمك (حرفان على الأقل).'
+    name: 'اكتب اسمك (حرفان على الأقل).',
+    username: 'اسم المستخدم: 3 إلى 20 حرفًا إنجليزيًا صغيرًا أو أرقامًا أو _ ، ويبدأ بحرف.',
+    identifier: 'اكتب رقم الهاتف أو اسم المستخدم.'
   };
 
   function show(id) {
@@ -44,14 +47,21 @@
   function message(text, ok) {
     var m = $('formMsg'); m.textContent = text; m.hidden = false; m.className = 'form-msg' + (ok ? ' ok' : '');
   }
+  function fieldError(form, field, text) {
+    var slot = form.querySelector('.err[data-for="' + field + '"]'); if (!slot) return false;
+    slot.textContent = text; var inp = form.querySelector('[name="' + field + '"]'); if (inp) inp.classList.add('invalid'); return true;
+  }
   function showError(form, e) {
     clearErrors();
+    if (e && e.code === 'USERNAME_TAKEN' && fieldError(form, 'username', MSG.USERNAME_TAKEN)) { setStatus('', ''); return; }
+    if (e && e.code === 'PHONE_TAKEN' && fieldError(form, 'phone', MSG.PHONE_TAKEN)) return;
+    if (e && e.code === 'VALIDATION_FAILED' && Array.isArray(e.details)) e.details.forEach(function (d) { if (form.id === 'loginForm' && (d.field === 'phone' || d.field === 'username')) d.field = 'identifier'; if (d.code === 'reserved_username') d.reserved = true; });
     if (e && e.code === 'VALIDATION_FAILED' && Array.isArray(e.details) && e.details.length) {
       var general = true;
       e.details.forEach(function (d) {
         var slot = form.querySelector('.err[data-for="' + d.field + '"]');
         if (slot) {
-          slot.textContent = FIELD_BY_NAME[d.field] && d.code !== 'required' ? FIELD_BY_NAME[d.field] : (FIELD[d.code] || FIELD_BY_NAME[d.field] || 'قيمة غير صالحة.');
+          slot.textContent = d.reserved ? 'هذا الاسم محجوز. اختر اسمًا آخر.' : FIELD_BY_NAME[d.field] && d.code !== 'required' ? FIELD_BY_NAME[d.field] : (FIELD[d.code] || FIELD_BY_NAME[d.field] || 'قيمة غير صالحة.');
           var inp = form.querySelector('[name="' + d.field + '"]'); if (inp) inp.classList.add('invalid');
           general = false;
         }
@@ -83,7 +93,10 @@
   $('loginForm').onsubmit = function (e) {
     e.preventDefault();
     submit(e.target, sub(e.target), async function () {
-      var p = data(e.target); p.device = device(); var r = await BX.Auth.login(p); location.href = home(r);
+      var f = data(e.target), id = (f.identifier || '').trim();
+      var p = { password: f.password, device: device() };
+      if (/^[+\d\u0660-\u0669\u06F0-\u06F9][\d\s\-+()\u0660-\u0669\u06F0-\u06F9]*$/.test(id)) p.phone = id; else p.username = id.toLowerCase();
+      var r = await BX.Auth.login(p); location.href = home(r);
     });
   };
 
@@ -121,6 +134,23 @@
       show('loginForm'); message('تم تغيير كلمة المرور. سجّل الدخول من جديد.', true);
     });
   };
+
+  // live username check: lowercase as you type, validate locally, then ask the server (debounced)
+  var uTimer = null, uSeq = 0, uInput = $('r_user'), uStatus = $('userStatus');
+  function setStatus(text, cls) { uStatus.textContent = text; uStatus.className = 'status ' + (cls || ''); }
+  uInput.addEventListener('input', function () {
+    var v = uInput.value.toLowerCase().replace(/\s/g, ''); if (v !== uInput.value) uInput.value = v;
+    clearTimeout(uTimer); uInput.classList.remove('invalid');
+    var slot = document.querySelector('.err[data-for="username"]'); if (slot) slot.textContent = '';
+    if (!v) return setStatus('', '');
+    if (!/^[a-z][a-z0-9_]{2,19}$/.test(v)) return setStatus('الصيغة غير صحيحة بعد', 'bad');
+    setStatus('جارٍ التحقق...', '');
+    var seq = ++uSeq;
+    uTimer = setTimeout(async function () {
+      try { var r = await BX.call('auth.checkUsername', { username: v }); if (seq !== uSeq) return; setStatus(r.available ? '✓ الاسم متاح' : '✕ الاسم مستخدم بالفعل', r.available ? 'good' : 'bad'); }
+      catch (err) { if (seq === uSeq) setStatus('', ''); }
+    }, 450);
+  });
 
   show('loginForm');
 })();
