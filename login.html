@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تسجيل الدخول | BEETY X</title><meta name="description" content="سجّل دخولك أو أنشئ حسابًا في BEETY X، منصة العقارات المصرية للبيع والإيجار.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://challenges.cloudflare.com">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/style.css"></head>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Tajawal:wght@400;500;700&display=swap"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b3c5d"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/style.css"></head>
 <body class="auth-page"><header id="site-header"></header>
 <main class="auth">
   <section class="auth-hero" aria-label="عن BEETY X">
-    <div class="logo-mark" aria-hidden="true">B<span>X</span></div>
+    <img class="hero-logo" src="img/logo.png" alt="BEETY X" width="84" height="84">
     <h1>عقارك القادم يبدأ من هنا</h1>
     <p>منصة مصرية تجمع البائع والمشتري والمستأجر في مكان واحد، بإعلانات موثّقة وبيانات محمية.</p>
     <ul class="hero-points">
@@ -44,15 +44,15 @@
         <input id="r_phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01012345678" dir="ltr" required>
         <small class="hint">رقم مصري يبدأ بـ 010 أو 011 أو 012 أو 015</small>
         <small class="err" data-for="phone"></small></div>
-      <div class="field"><label for="r_email">البريد الإلكتروني</label>
-        <input id="r_email" name="email" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr" required>
+      <div class="field"><label for="r_email">البريد الإلكتروني <span class="opt">(اختياري)</span></label>
+        <input id="r_email" name="email" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr">
         <small class="err" data-for="email"></small></div>
       <div class="field"><label for="r_pw">كلمة المرور</label>
         <div class="pw"><input id="r_pw" name="password" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="eye" data-eye="r_pw" aria-label="إظهار كلمة المرور">إظهار</button></div>
         <small class="hint">8 أحرف على الأقل وتحتوي على حروف وأرقام</small>
         <small class="err" data-for="password"></small></div>
       <button class="primary wide" type="submit">إنشاء الحساب</button>
-      <p class="fineprint">بإنشاء الحساب فأنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
+      <p class="fineprint">التسجيل مباشر بدون كود تحقق. بإنشاء الحساب فأنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
     </form>
 
     <form id="otpForm" class="auth-form" novalidate hidden>
@@ -74,5 +74,5 @@
     </form>
   </section>
 </main>
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script><script src="js/pages/login.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/ui.js"></script><script src="js/pages/login.js"></script>
 </body></html>

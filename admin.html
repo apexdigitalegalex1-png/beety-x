@@ -1,10 +1,22 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin | BEETY X</title><meta name="description" content="BEETY X - Egyptian real estate marketplace">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://challenges.cloudflare.com">
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/style.css"></head>
-<body><header id="site-header"></header><main>
-<div id="stats" class="box"></div><div class="box"><h2>Listings awaiting review</h2><div id="pending"></div></div><div class="box"><h2>Payments awaiting review</h2><div id="pays"></div></div>
-</main>
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script><script src="js/pages/admin.js"></script>
+<title>لوحة الإدارة | BEETY X</title><meta name="robots" content="noindex,nofollow"><meta name="description" content="لوحة إدارة BEETY X">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com">
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Tajawal:wght@400;500;700&display=swap"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b3c5d"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/style.css"></head>
+<body class="admin-page">
+<div class="adm">
+  <aside class="adm-side" id="side" aria-label="أقسام الإدارة">
+    <div class="adm-brand">BEETY <span>X</span><small>لوحة الإدارة</small></div>
+    <nav id="nav"></nav>
+    <div class="adm-side-foot"><span id="who" class="muted"></span><a href="index.html">العودة للموقع</a><button type="button" id="out" class="linkbtn">تسجيل الخروج</button></div>
+  </aside>
+  <section class="adm-main">
+    <header class="adm-top"><button type="button" id="menu" class="menu-btn" aria-label="القائمة">☰</button><h1 id="title">نظرة عامة</h1><button type="button" id="refresh" class="ghost">تحديث</button></header>
+    <div id="panel" class="adm-panel" aria-live="polite"></div>
+  </section>
+</div>
+<div id="denied" class="adm-denied" hidden><div class="box"><h2>غير مصرح</h2><p>هذه الصفحة للإدارة فقط.</p><p><a href="index.html">الرجوع للرئيسية</a></p></div></div>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/ui.js"></script><script src="js/pages/admin.js"></script>
 </body></html>
