@@ -26,9 +26,9 @@
     <div id="formMsg" class="form-msg" role="alert" hidden></div>
 
     <form id="loginForm" class="auth-form" novalidate role="tabpanel" aria-labelledby="tabLogin">
-      <div class="field"><label for="l_phone">رقم الهاتف</label>
-        <input id="l_phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01012345678" dir="ltr" required>
-        <small class="err" data-for="phone"></small></div>
+      <div class="field"><label for="l_phone">رقم الهاتف أو اسم المستخدم</label>
+        <input id="l_phone" name="identifier" autocomplete="username" placeholder="01012345678 أو amr_khaled" dir="ltr" required>
+        <small class="err" data-for="identifier"></small></div>
       <div class="field"><label for="l_pw">كلمة المرور</label>
         <div class="pw"><input id="l_pw" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="l_pw" aria-label="إظهار كلمة المرور">إظهار</button></div>
         <small class="err" data-for="password"></small></div>
@@ -40,6 +40,11 @@
       <div class="field"><label for="r_name">الاسم</label>
         <input id="r_name" name="name" autocomplete="name" placeholder="الاسم الكامل" required minlength="2" maxlength="80">
         <small class="err" data-for="name"></small></div>
+      <div class="field"><label for="r_user">اسم المستخدم</label>
+        <input id="r_user" name="username" autocomplete="username" placeholder="amr_khaled" dir="ltr" required minlength="3" maxlength="20" autocapitalize="none" spellcheck="false">
+        <small class="hint">3 إلى 20 حرفًا: حروف إنجليزية وأرقام و _ ، ويبدأ بحرف. لا يمكن تكراره.</small>
+        <small id="userStatus" class="status" aria-live="polite"></small>
+        <small class="err" data-for="username"></small></div>
       <div class="field"><label for="r_phone">رقم الهاتف</label>
         <input id="r_phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01012345678" dir="ltr" required>
         <small class="hint">رقم مصري يبدأ بـ 010 أو 011 أو 012 أو 015</small>
