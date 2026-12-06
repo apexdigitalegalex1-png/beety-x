@@ -1,25 +1,67 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-i18n="title_add">أضف عقار | بيتي إكس</title><meta name="description" data-i18n-content="desc_generic" content="بيتي إكس - منصة العقارات المصرية">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://challenges.cloudflare.com">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Tajawal:wght@400;500;700&display=swap"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b3c5d"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/style.css"></head>
-<body><header id="site-header"></header><main>
-<form id="propForm" class="box">
-<label for="p_title" data-i18n="ap_title">العنوان</label><input id="p_title" name="title" required minlength="5" maxlength="120">
-<label for="p_desc" data-i18n="ap_desc">الوصف</label><textarea id="p_desc" name="description" required maxlength="4000"></textarea>
-<label for="p_lt" data-i18n="ap_listing">نوع الإعلان</label><select id="p_lt" name="listingType"><option value="sale" data-i18n="sale">للبيع</option><option value="rent" data-i18n="rent">للإيجار</option></select>
-<label for="p_pt" data-i18n="ap_ptype">نوع العقار</label><select id="p_pt" name="propertyType"><option value="apartment" data-i18n="ts_apartment">شقة</option><option value="villa" data-i18n="ts_villa">فيلا</option><option value="land" data-i18n="ts_land">أرض</option><option value="office" data-i18n="ts_office">مكتب</option><option value="shop" data-i18n="ts_shop">محل</option><option value="chalet" data-i18n="ts_chalet">شاليه</option><option value="other" data-i18n="ts_other">أخرى</option></select>
-<label for="p_price" data-i18n="ap_price">السعر (جنيه)</label><input id="p_price" name="price" type="number" min="1" required>
-<label for="govSel" data-i18n="ap_gov">المحافظة</label><select name="governorateId" id="govSel" required></select>
-<label for="p_beds" data-i18n="ap_beds">عدد الغرف</label><input id="p_beds" name="bedrooms" type="number" min="0">
-<label for="p_baths" data-i18n="ap_baths">عدد الحمامات</label><input id="p_baths" name="bathrooms" type="number" min="0">
-<label for="p_size" data-i18n="ap_size">المساحة (م²)</label><input id="p_size" name="sizeM2" type="number" min="1">
-<label for="p_addr" data-i18n="ap_addr">العنوان الخاص (لا يظهر للعامة)</label><input id="p_addr" name="addressPrivate" maxlength="300">
-<label for="p_lat" data-i18n="ap_lat">خط العرض (خاص، يظهر تقريبيًا)</label><input id="p_lat" name="latPrivate" type="number" step="any" min="22" max="32" dir="ltr">
-<label for="p_lng" data-i18n="ap_lng">خط الطول (خاص)</label><input id="p_lng" name="lngPrivate" type="number" step="any" min="24" max="37" dir="ltr">
-<button class="primary" data-i18n="ap_submit">إرسال للمراجعة</button>
-<p class="muted" data-i18n="ap_nophoto">رفع الصور غير متاح حاليًا.</p>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://challenges.cloudflare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Tajawal:wght@400;500;700&display=swap"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b3c5d"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin></head>
+<body><header id="site-header"></header><main class="ap-main">
+<div class="ap-head"><h1 data-i18n="ap_h1">أضف عقارك</h1><p class="muted" data-i18n="ap_sub">املأ البيانات وأضف الصور وسيراجعها فريقنا قبل النشر.</p></div>
+<form id="propForm" novalidate>
+
+<section class="box ap-sec">
+  <h2 data-i18n="ap_s_basic">البيانات الأساسية</h2>
+  <div class="ap-grid">
+    <div class="ap-f full"><label for="p_title" data-i18n="ap_title">عنوان الإعلان</label><input id="p_title" name="title" maxlength="120" data-i18n-ph="ap_title_ph" placeholder="مثال: شقة 150 م² بتشطيب كامل في المعادي"></div>
+    <div class="ap-f"><label data-i18n="ap_listing">نوع الإعلان</label>
+      <div class="seg" role="radiogroup" data-i18n-aria="ap_listing" aria-label="نوع الإعلان">
+        <label><input type="radio" name="listingType" value="sale" checked><span data-i18n="sale">للبيع</span></label>
+        <label><input type="radio" name="listingType" value="rent"><span data-i18n="rent">للإيجار</span></label>
+      </div></div>
+    <div class="ap-f"><label for="p_pt" data-i18n="ap_ptype">نوع العقار</label><select id="p_pt" name="propertyType"><option value="apartment" data-i18n="ts_apartment">شقة</option><option value="villa" data-i18n="ts_villa">فيلا</option><option value="land" data-i18n="ts_land">أرض</option><option value="office" data-i18n="ts_office">مكتب</option><option value="shop" data-i18n="ts_shop">محل</option><option value="chalet" data-i18n="ts_chalet">شاليه</option><option value="other" data-i18n="ts_other">أخرى</option></select></div>
+    <div class="ap-f"><label for="p_price" data-i18n="ap_price">السعر (جنيه)</label><input id="p_price" name="price" type="number" min="1" inputmode="numeric" dir="ltr"><small id="priceShow" class="hint"></small></div>
+    <div class="ap-f full"><label for="p_desc" data-i18n="ap_desc">الوصف</label><textarea id="p_desc" name="description" rows="5" maxlength="4000" data-i18n-ph="ap_desc_ph" placeholder="اكتب وصفًا واضحًا: المزايا وحالة العقار والخدمات القريبة..."></textarea></div>
+  </div>
+</section>
+
+<section class="box ap-sec">
+  <h2 data-i18n="ap_s_details">تفاصيل العقار</h2>
+  <div class="ap-grid">
+    <div class="ap-f"><label for="p_size" data-i18n="ap_size">المساحة (م²)</label><input id="p_size" name="sizeM2" type="number" min="1" inputmode="numeric" dir="ltr"></div>
+    <div class="ap-f" data-field="beds"><label for="p_beds" data-i18n="ap_beds">عدد الغرف</label><input id="p_beds" name="bedrooms" type="number" min="0" max="50" inputmode="numeric" dir="ltr"></div>
+    <div class="ap-f" data-field="baths"><label for="p_baths" data-i18n="ap_baths">عدد الحمامات</label><input id="p_baths" name="bathrooms" type="number" min="0" max="50" inputmode="numeric" dir="ltr"></div>
+    <div class="ap-f" data-field="floor"><label for="p_floor" data-i18n="ap_floor">الدور</label><input id="p_floor" name="floor" type="number" min="-2" max="100" inputmode="numeric" dir="ltr"></div>
+    <div class="ap-f" data-field="finishing"><label for="p_fin" data-i18n="ap_finishing">نوع التشطيب</label><select id="p_fin" name="finishing"><option value="" data-i18n="ap_choose">اختر</option><option value="core" data-i18n="fin_core">بدون تشطيب</option><option value="semi" data-i18n="fin_semi">نصف تشطيب</option><option value="full" data-i18n="fin_full">تشطيب كامل</option><option value="luxury" data-i18n="fin_luxury">سوبر لوكس</option></select></div>
+    <div class="ap-f" data-field="furnished"><label class="chk" for="p_furn"><input id="p_furn" name="furnished" type="checkbox"><span data-i18n="ap_furnished">مفروش</span></label></div>
+  </div>
+</section>
+
+<section class="box ap-sec">
+  <h2 data-i18n="ap_s_loc">الموقع</h2>
+  <div class="ap-grid">
+    <div class="ap-f"><label for="govSel" data-i18n="ap_gov">المحافظة</label><select name="governorateId" id="govSel"></select></div>
+    <div class="ap-f"><label for="p_addr" data-i18n="ap_addr">العنوان بالتفصيل</label><input id="p_addr" name="addressPrivate" maxlength="300"><small class="hint" data-i18n="ap_addr_hint">العنوان الدقيق تراه الإدارة فقط ولا يظهر للزوار.</small></div>
+  </div>
+  <p class="muted" data-i18n="ap_map_hint">اضغط على الخريطة أو اسحب العلامة لتحديد مكان العقار. يرى الزوار موقعًا تقريبيًا فقط.</p>
+  <div id="pickMap" class="pickmap" role="application" data-i18n-aria="ap_map_aria" aria-label="خريطة لتحديد موقع العقار"></div>
+  <p id="locHint" class="hint" aria-live="polite"></p>
+</section>
+
+<section class="box ap-sec">
+  <h2 data-i18n="ap_s_photos">الصور</h2>
+  <label id="drop" class="drop" for="p_files"><span class="drop-ico" aria-hidden="true">+</span><strong data-i18n="ap_ph_drop">اسحب الصور هنا أو اضغط للاختيار</strong><small id="phHint" class="hint"></small></label>
+  <input id="p_files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+  <div id="phGrid" class="ph-grid" aria-live="polite"></div>
+</section>
+
+<section class="box ap-sec">
+  <h2 data-i18n="ap_s_contact">بيانات التواصل</h2>
+  <p id="contactNote" class="muted"></p>
+  <div class="ap-f"><label for="p_cphone" data-i18n="ap_contact_other">رقم تواصل آخر (اختياري)</label><input id="p_cphone" name="contactPhone" type="tel" inputmode="tel" dir="ltr" maxlength="15" placeholder="01012345678"><small class="hint" data-i18n="ap_contact_hint">يراه فريق الإدارة فقط ولا يظهر للزوار.</small></div>
+</section>
+
+<p id="apErr" class="form-err" role="alert" hidden></p>
+<p id="apStatus" class="muted" aria-live="polite"></p>
+<button id="apSubmit" type="submit" class="primary ap-submit" data-i18n="ap_submit">إرسال للمراجعة</button>
 </form>
 </main>
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/i18n.js"></script><script src="js/ui.js"></script><script src="js/pages/add-property.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/i18n.js"></script><script src="js/ui.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin></script><script src="js/pages/add-property.js"></script>
 </body></html>

@@ -1,0 +1,1 @@
+{ "name": "beety-x", "version": "0.4.0", "private": true, "scripts": { "test": "node tests/run.js && node tests/frontend.js && node tests/security-regress.js && node tests/photos.js" } }
