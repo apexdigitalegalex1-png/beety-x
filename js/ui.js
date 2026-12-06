@@ -1,38 +1,28 @@
 /* Shared UI: theme, language, header, safe DOM helpers. Data is always inserted with textContent. */
 (function () {
   'use strict';
-  var I18N = {
-    ar: { brand: 'بيتي إكس', home: 'الرئيسية', pricing: 'الباقات', login: 'دخول', account: 'حسابي', add: 'أضف عقار', logout: 'خروج', admin: 'الإدارة',
-      search: 'بحث', sale: 'للبيع', rent: 'للإيجار', all: 'الكل', noResults: 'لا توجد نتائج', price: 'السعر', beds: 'غرف', egp: 'جنيه', next: 'التالي', prev: 'السابق', loading: 'جاري التحميل...',
-      details: 'التفاصيل', send: 'إرسال', fav: 'المفضلة', contact: 'تواصل مع المالك',
-      s_new: 'الأحدث', s_asc: 'الأقل سعرًا', s_desc: 'الأعلى سعرًا', browse: 'تصفح', allGov: 'كل المحافظات', anyType: 'كل الأنواع', searchBtn: 'ابحث الآن', ph_q: 'ابحث بالمنطقة أو العنوان...', ph_min: 'أقل سعر', ph_max: 'أعلى سعر',
-      h_badge: 'منصة العقارات المصرية', h_title: 'اعثر على بيتك القادم بثقة', h_sub: 'عقارات للبيع والإيجار في كل محافظات مصر، بإعلانات تُراجَع قبل النشر وبياناتك محمية.',
-      s_types: 'تصفح حسب نوع العقار', s_gov: 'تصفح حسب المحافظة', s_latest: 'أحدث العقارات', s_latest_sub: 'إعلانات تمت مراجعتها واعتمادها',
-      s_why: 'لماذا BEETY X؟', why1t: 'إعلانات مراجَعة', why1d: 'كل إعلان يمر على فريق المراجعة قبل ظهوره للجمهور.', why2t: 'خصوصية حقيقية', why2d: 'رقم هاتفك وموقع العقار الدقيق لا يظهران لأي زائر.', why3t: 'حساب واحد', why3d: 'بِع واشترِ وأجّر من نفس الحساب بدون تعقيد.', why4t: 'تواصل منظّم', why4d: 'طلبات استفسار برقم مرجعي ومتابعة لحالة كل طلب.',
-      cta_t: 'عندك عقار للبيع أو الإيجار؟', cta_d: 'أضف إعلانك في دقائق وسيصل لآلاف الباحثين عن عقار.', cta_b: 'أضف عقارك الآن', empty: 'لا توجد عقارات منشورة بعد. كن أول من يضيف عقارًا!', photoSoon: 'الصور قريبًا',
-      f_about: 'منصة عقارية مصرية تجمع البائع والمشتري والمستأجر.', f_links: 'روابط', f_rights: 'جميع الحقوق محفوظة', m_home: 'الرئيسية', m_browse: 'تصفح', m_add: 'أضف', m_me: 'حسابي', loginShort: 'دخول',
-      t_apartment: 'شقق', t_villa: 'فيلات', t_land: 'أراضٍ', t_shop: 'محلات', t_office: 'مكاتب', t_chalet: 'شاليهات', t_other: 'أخرى' },
-    en: { brand: 'BEETY X', home: 'Home', pricing: 'Plans', login: 'Login', account: 'Account', add: 'Add property', logout: 'Logout', admin: 'Admin',
-      search: 'Search', sale: 'For sale', rent: 'For rent', all: 'All', noResults: 'No results', price: 'Price', beds: 'Beds', egp: 'EGP', next: 'Next', prev: 'Previous', loading: 'Loading...',
-      details: 'Details', send: 'Send', fav: 'Favorites', contact: 'Contact owner',
-      s_new: 'Newest', s_asc: 'Lowest price', s_desc: 'Highest price', browse: 'Browse', allGov: 'All governorates', anyType: 'All types', searchBtn: 'Search now', ph_q: 'Search by area or address...', ph_min: 'Min price', ph_max: 'Max price',
-      h_badge: 'Egyptian real estate platform', h_title: 'Find your next home with confidence', h_sub: 'Properties for sale and rent across Egypt, with listings reviewed before publishing and your data protected.',
-      s_types: 'Browse by property type', s_gov: 'Browse by governorate', s_latest: 'Latest properties', s_latest_sub: 'Reviewed and approved listings',
-      s_why: 'Why BEETY X?', why1t: 'Reviewed listings', why1d: 'Every listing is checked by our team before the public sees it.', why2t: 'Real privacy', why2d: 'Your phone number and the exact property location are never shown to visitors.', why3t: 'One account', why3d: 'Buy, sell and rent from the same account.', why4t: 'Organised contact', why4d: 'Inquiries get a reference number and a trackable status.',
-      cta_t: 'Have a property to sell or rent?', cta_d: 'Add your listing in minutes and reach thousands of property seekers.', cta_b: 'Add your property', empty: 'No published properties yet. Be the first to add one!', photoSoon: 'Photos coming soon',
-      f_about: 'An Egyptian real estate platform connecting sellers, buyers and tenants.', f_links: 'Links', f_rights: 'All rights reserved', m_home: 'Home', m_browse: 'Browse', m_add: 'Add', m_me: 'Account', loginShort: 'Login',
-      t_apartment: 'Apartments', t_villa: 'Villas', t_land: 'Land', t_shop: 'Shops', t_office: 'Offices', t_chalet: 'Chalets', t_other: 'Other' }
-  };
-  var lang = localStorage.getItem('bx_lang') || 'ar';
-  function govName(id) { var g = (window.BX_DATA ? window.BX_DATA.governorates : []).filter(function (x) { return x.id === id; })[0]; return g ? (lang === 'ar' ? g.ar : g.en) : id; }
-  function t(k) { return (I18N[lang] || I18N.ar)[k] || k; }
+  var I18N = window.BX_I18N || { ar: {}, en: {} };
+  var lang = 'ar'; try { lang = localStorage.getItem('bx_lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+  function locale() { return lang === 'ar' ? 'ar-EG' : 'en-US'; }
+  function govName(id, force) { var l = force || lang; var g = (window.BX_DATA ? window.BX_DATA.governorates : []).filter(function (x) { return x.id === id; })[0]; return g ? (l === 'ar' ? g.ar : g.en) : (id || ''); }
+  function has(k) { return Object.prototype.hasOwnProperty.call(I18N[lang] || {}, k); }
+  function t(k) { var d = I18N[lang] || I18N.ar; return d[k] != null ? d[k] : (I18N.ar[k] != null ? I18N.ar[k] : k); }
+  /* t() with {placeholders}: fmt('pr_meta', { d: 30, l: 5 }) */
+  function fmt(k, vars) { return t(k).replace(/\{(\w+)\}/g, function (m, n) { return vars && vars[n] != null ? vars[n] : m; }); }
+  /* translated label for a backend value (status, role, type...); unknown values are shown as-is */
+  function label(prefix, v) { var k = prefix + '_' + v; return has(k) ? t(k) : (v == null ? '' : String(v)); }
+  function num(n) { return Number(n).toLocaleString(locale()); }
+  function dateTime(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }); }
   function applyLang() {
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+    [['ph', 'placeholder'], ['aria', 'aria-label'], ['alt', 'alt'], ['title', 'title'], ['content', 'content']].forEach(function (p) {
+      document.querySelectorAll('[data-i18n-' + p[0] + ']').forEach(function (el) { el.setAttribute(p[1], t(el.getAttribute('data-i18n-' + p[0]))); });
+    });
     document.querySelectorAll('[data-gov]').forEach(function (el) { el.textContent = govName(el.getAttribute('data-gov')); });
   }
-  function setLang(l) { lang = l; localStorage.setItem('bx_lang', l); applyLang(); }
+  /* pages that build text from data in JS listen for this and re-render */
+  function setLang(l) { lang = l === 'en' ? 'en' : 'ar'; try { localStorage.setItem('bx_lang', lang); } catch (e) {} applyLang(); document.dispatchEvent(new CustomEvent('bx:lang', { detail: lang })); }
   function applyTheme() { document.documentElement.setAttribute('data-theme', localStorage.getItem('bx_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); }
   function toggleTheme() { var n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; localStorage.setItem('bx_theme', n); applyTheme(); }
 
@@ -43,9 +33,16 @@
     return e;
   }
   function toast(msg, bad) { var d = el('div', { class: 'toast' + (bad ? ' bad' : ''), role: 'status', text: msg }); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 4000); }
+  /* Always returns text in the current language. Server messages are English, so in Arabic they are never shown: the error code is mapped instead. */
   function errText(e) {
-    if (e.code === 'VALIDATION_FAILED' && e.details) return e.details.map(function (d) { return d.field + ': ' + d.code; }).join(', ');
-    return e.message || 'Error';
+    e = e || {};
+    if (e.code === 'VALIDATION_FAILED' && Array.isArray(e.details) && e.details.length) {
+      var names = []; e.details.forEach(function (d) { var n = has('f_' + d.field) ? t('f_' + d.field) : d.field; if (names.indexOf(n) < 0) names.push(n); });
+      return t('e_VALIDATION_FAILED') + ': ' + names.join(t('sep'));
+    }
+    if (has('e_' + e.code)) return t('e_' + e.code);
+    if (e.name === 'TypeError' || /fetch|network/i.test(e.message || '')) return t('e_NETWORK');
+    return lang === 'en' && e.message ? e.message : t('e_UNKNOWN');
   }
   async function guard(fn) { try { return await fn(); } catch (e) { toast(errText(e), true); return null; } }
   function debounce(fn, ms) { var h; return function () { var a = arguments, s = this; clearTimeout(h); h = setTimeout(function () { fn.apply(s, a); }, ms); }; }
@@ -56,20 +53,20 @@
     var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', size || 20); svg.setAttribute('height', size || 20); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'ic');
     var p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICONS[name] || ''); p.setAttribute('fill', 'currentColor'); svg.appendChild(p); return svg;
   }
-  function logoImg(cls, size) { return el('img', { src: 'img/logo.png', alt: 'BEETY X', class: cls || 'logo', width: String(size || 40), height: String(size || 40), decoding: 'async' }); }
+  function logoImg(cls, size) { return el('img', { src: 'img/logo.png', alt: t('brand'), 'data-i18n-alt': 'brand', class: cls || 'logo', width: String(size || 40), height: String(size || 40), decoding: 'async' }); }
 
   function header() {
     var h = document.getElementById('site-header'); if (!h) return;
     h.textContent = ''; h.classList.add('site-header');
     var nav = el('nav', { class: 'nav' }, [
-      el('a', { href: 'index.html', class: 'brand', 'aria-label': 'BEETY X' }, [logoImg('logo', 40), el('span', { 'data-i18n': 'brand' })]),
+      el('a', { href: 'index.html', class: 'brand', 'data-i18n-aria': 'brand' }, [logoImg('logo', 40), el('span', { 'data-i18n': 'brand' })]),
       el('div', { class: 'nav-links' }, [el('a', { href: 'index.html', 'data-i18n': 'home' }), el('a', { href: 'index.html#results', 'data-i18n': 'browse' }), el('a', { href: 'pricing.html', 'data-i18n': 'pricing' })])
     ]);
     var right = el('div', { class: 'nav-end' });
     if (BX.Auth.isLoggedIn()) { right.appendChild(el('a', { href: 'add-property.html', class: 'btn-s', 'data-i18n': 'add' })); right.appendChild(el('a', { href: 'account.html', class: 'btn-g', 'data-i18n': 'account' })); }
     else right.appendChild(el('a', { href: 'login.html', class: 'btn-s', 'data-i18n': 'login' }));
-    var th = el('button', { type: 'button', 'aria-label': 'theme', class: 'icon-btn', text: '◐' }); th.onclick = toggleTheme;
-    var lg = el('button', { type: 'button', 'aria-label': 'language', class: 'icon-btn', text: 'ع/EN' }); lg.onclick = function () { setLang(lang === 'ar' ? 'en' : 'ar'); };
+    var th = el('button', { type: 'button', 'data-i18n-aria': 'theme_aria', class: 'icon-btn', text: '◐' }); th.onclick = toggleTheme;
+    var lg = el('button', { type: 'button', 'data-i18n-aria': 'lang_aria', class: 'icon-btn', text: 'ع/EN' }); lg.onclick = function () { setLang(lang === 'ar' ? 'en' : 'ar'); };
     right.appendChild(th); right.appendChild(lg); nav.appendChild(right);
     h.appendChild(nav);
     window.addEventListener('scroll', function () { h.classList.toggle('scrolled', window.scrollY > 8); }, { passive: true });
@@ -80,7 +77,7 @@
     if (document.getElementById('bnav')) return;
     var logged = BX.Auth.isLoggedIn();
     var items = [['index.html', 'home', 'm_home'], ['index.html#results', 'search', 'm_browse'], ['add-property.html', 'plus', 'm_add'], [logged ? 'account.html' : 'login.html', 'user', logged ? 'm_me' : 'loginShort']];
-    var nav = el('nav', { id: 'bnav', class: 'bnav', 'aria-label': 'main' });
+    var nav = el('nav', { id: 'bnav', class: 'bnav', 'data-i18n-aria': 'nav_aria' });
     var here = location.pathname.split('/').pop() || 'index.html';
     items.forEach(function (i) { var a = el('a', { href: i[0], class: i[0].split('#')[0] === here && i[0].indexOf('#') === -1 ? 'on' : '' }); a.appendChild(icon(i[1], 22)); a.appendChild(el('span', { 'data-i18n': i[2] })); nav.appendChild(a); });
     document.body.appendChild(nav);
@@ -92,22 +89,29 @@
         el('div', {}, [el('a', { href: 'index.html', class: 'brand' }, [logoImg('logo', 36), el('span', { 'data-i18n': 'brand' })]), el('p', { class: 'muted', 'data-i18n': 'f_about' })]),
         el('div', {}, [el('h4', { 'data-i18n': 'f_links' }), el('a', { href: 'index.html', 'data-i18n': 'home' }), el('a', { href: 'pricing.html', 'data-i18n': 'pricing' }), el('a', { href: 'add-property.html', 'data-i18n': 'add' })])
       ]),
-      el('p', { class: 'copy' }, [el('span', { text: '© ' + new Date().getFullYear() + ' BEETY X · ' }), el('span', { 'data-i18n': 'f_rights' })])
+      el('p', { class: 'copy' }, [el('span', { text: '© ' + new Date().getFullYear() + ' ' }), el('span', { 'data-i18n': 'brand' }), el('span', { text: ' · ' }), el('span', { 'data-i18n': 'f_rights' })])
     ]);
     document.body.appendChild(f);
   }
 
   function propertyCard(p) {
-    var thumb = el('div', { class: 'thumb t-' + p.propertyType }, [icon(p.propertyType === 'land' ? 'pin' : 'home', 34), el('small', { 'data-i18n': 'photoSoon' })]);
+    var thumb = el('div', { class: 'thumb t-' + p.propertyType });
+    if (p.cover) {
+      var im = el('img', { class: 'thumb-img', src: p.cover, alt: p.title, loading: 'lazy', decoding: 'async' });
+      im.onerror = function () { im.remove(); thumb.classList.remove('has-img'); };
+      thumb.classList.add('has-img'); thumb.appendChild(im);
+      if (p.imageCount > 1) thumb.appendChild(el('span', { class: 'img-count', text: num(p.imageCount) + ' ▣' }));
+    }
+    thumb.appendChild(icon(p.propertyType === 'land' ? 'pin' : 'home', 34)); thumb.appendChild(el('small', { 'data-i18n': 'photoSoon' }));
     var tag = el('span', { class: 'tag ' + (p.listingType === 'rent' ? 'rent' : 'sale'), 'data-i18n': p.listingType === 'rent' ? 'rent' : 'sale' });
     thumb.appendChild(tag);
-    if (p.verificationStatus === 'verified') thumb.appendChild(el('span', { class: 'verified', title: 'Verified', text: '✔' }));
+    if (p.verificationStatus === 'verified') thumb.appendChild(el('span', { class: 'verified', 'data-i18n-title': 'verified', title: t('verified'), text: '✔' }));
     var meta = el('p', { class: 'meta' }, [el('span', { 'data-i18n': 't_' + p.propertyType }), el('span', { text: ' · ' }), el('span', { 'data-gov': p.governorateId, text: p.governorateId || '' })]);
     var facts = el('p', { class: 'facts' });
-    if (p.bedrooms) facts.appendChild(el('span', { text: p.bedrooms + ' ' + t('beds') }));
-    if (p.sizeM2) facts.appendChild(el('span', { text: p.sizeM2 + ' م²' }));
+    if (p.bedrooms) facts.appendChild(el('span', { text: num(p.bedrooms) + ' ' + t('beds') }));
+    if (p.sizeM2) facts.appendChild(el('span', { text: num(p.sizeM2) + ' ' + t('m2') }));
     return el('a', { class: 'card pcard reveal', href: 'property.html?id=' + encodeURIComponent(p.id) }, [
-      thumb, el('div', { class: 'pbody' }, [el('p', { class: 'price', text: Number(p.price).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') + ' ' + t('egp') }), el('h3', { text: p.title }), meta, facts])
+      thumb, el('div', { class: 'pbody' }, [el('p', { class: 'price', text: num(p.price) + ' ' + t('egp') }), el('h3', { text: p.title }), meta, facts])
     ]);
   }
 
@@ -133,7 +137,7 @@
   }
 
   applyTheme();
-  window.UI = { icon: icon, reveal: reveal, govName: govName, lang: function () { return lang; }, t: t, el: el, toast: toast, guard: guard, header: header, debounce: debounce, propertyCard: propertyCard, applyLang: applyLang, errText: errText };
+  window.UI = { icon: icon, reveal: reveal, govName: govName, lang: function () { return lang; }, t: t, fmt: fmt, label: label, num: num, dateTime: dateTime, has: has, el: el, toast: toast, guard: guard, header: header, debounce: debounce, propertyCard: propertyCard, applyLang: applyLang, errText: errText };
   document.documentElement.classList.add('js');
   document.addEventListener('DOMContentLoaded', function () { loader(); header(); reveal(); });
 })();
