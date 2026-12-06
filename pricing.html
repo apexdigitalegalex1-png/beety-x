@@ -1,10 +1,15 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plans | BEETY X</title><meta name="description" content="BEETY X - Egyptian real estate marketplace">
+<title data-i18n="title_pricing">الباقات | بيتي إكس</title><meta name="description" data-i18n-content="desc_generic" content="بيتي إكس - منصة العقارات المصرية">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://challenges.cloudflare.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Tajawal:wght@400;500;700&display=swap"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b3c5d"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/style.css"></head>
 <body><header id="site-header"></header><main>
-<div id="plans" class="grid"></div><form id="payForm" class="box" hidden><h3>Pay manually (bank/wallet transfer), then submit the reference. An admin approves it.</h3><input type="hidden" name="planId"><label>Coupon</label><input name="coupon" maxlength="40"><label>Transfer reference</label><input name="reference" required minlength="3"><label>Proof link (https, optional)</label><input name="proofUrl" type="url"><button class="primary">Submit</button></form>
+<div id="plans" class="grid"></div>
+<form id="payForm" class="box" hidden><h3 data-i18n="pr_pay">ادفع يدويًا (تحويل بنكي أو محفظة إلكترونية) ثم أرسل رقم المرجع، وسيعتمده المسؤول.</h3><input type="hidden" name="planId">
+<label for="pay_coupon" data-i18n="pr_coupon">كوبون الخصم</label><input id="pay_coupon" name="coupon" maxlength="40" dir="ltr">
+<label for="pay_ref" data-i18n="pr_ref">مرجع التحويل</label><input id="pay_ref" name="reference" required minlength="3" dir="ltr">
+<label for="pay_proof" data-i18n="pr_proof">رابط الإثبات (https، اختياري)</label><input id="pay_proof" name="proofUrl" type="url" dir="ltr">
+<button class="primary" data-i18n="send">إرسال</button></form>
 </main>
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/ui.js"></script><script src="js/pages/pricing.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/i18n.js"></script><script src="js/ui.js"></script><script src="js/pages/pricing.js"></script>
 </body></html>

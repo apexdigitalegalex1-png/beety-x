@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BEETY X | عقارات للبيع والإيجار في مصر</title><meta name="description" content="BEETY X منصة عقارية مصرية: شقق وفيلات وأراضٍ ومحلات للبيع والإيجار في كل المحافظات، بإعلانات تُراجَع قبل النشر.">
-<meta property="og:title" content="BEETY X | عقارات للبيع والإيجار في مصر"><meta property="og:type" content="website"><meta property="og:image" content="img/logo.png">
+<title data-i18n="title_home">بيتي إكس | عقارات للبيع والإيجار في مصر</title><meta name="description" data-i18n-content="desc_home" content="بيتي إكس منصة عقارية مصرية: شقق وفيلات وأراضٍ ومحلات للبيع والإيجار في كل المحافظات، بإعلانات تُراجَع قبل النشر.">
+<meta property="og:title" content="بيتي إكس | عقارات للبيع والإيجار في مصر"><meta property="og:type" content="website"><meta property="og:image" content="img/logo.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://challenges.cloudflare.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Tajawal:wght@400;500;700&display=swap"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b3c5d"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/style.css"></head>
 <body class="home">
@@ -21,9 +21,9 @@
           <label><input type="radio" name="hlt" value="rent"><span data-i18n="rent"></span></label>
         </div>
         <div class="hs-row">
-          <input id="hq" type="search" maxlength="80" data-i18n-ph="ph_q" aria-label="search">
-          <select id="hgov" aria-label="governorate"><option value="" data-i18n="allGov"></option></select>
-          <select id="hpt" aria-label="type"><option value="" data-i18n="anyType"></option></select>
+          <input id="hq" type="search" maxlength="80" data-i18n-ph="ph_q" data-i18n-aria="search">
+          <select id="hgov" data-i18n-aria="gov_aria"><option value="" data-i18n="allGov"></option></select>
+          <select id="hpt" data-i18n-aria="type_aria"><option value="" data-i18n="anyType"></option></select>
           <button type="submit" class="cta" data-i18n="searchBtn"></button>
         </div>
       </form>
@@ -42,7 +42,7 @@
 
   <section id="results" class="sec">
     <div class="sec-head reveal"><div><h2 data-i18n="s_latest"></h2><p class="muted" data-i18n="s_latest_sub"></p></div></div>
-    <div class="box filters reveal"><input id="q" data-i18n-ph="ph_q" aria-label="q"><select id="lt"><option value="" data-i18n="all"></option><option value="sale" data-i18n="sale"></option><option value="rent" data-i18n="rent"></option></select><select id="pt"><option value="" data-i18n="anyType"></option></select><select id="gv"><option value="" data-i18n="allGov"></option></select><input id="min" type="number" min="0" data-i18n-ph="ph_min"><input id="max" type="number" min="0" data-i18n-ph="ph_max"><select id="sort"><option value="newest" data-i18n="s_new"></option><option value="price_asc" data-i18n="s_asc"></option><option value="price_desc" data-i18n="s_desc"></option></select></div>
+    <div class="box filters reveal"><input id="q" data-i18n-ph="ph_q" data-i18n-aria="search"><select id="lt" data-i18n-aria="f_listingType"><option value="" data-i18n="all"></option><option value="sale" data-i18n="sale"></option><option value="rent" data-i18n="rent"></option></select><select id="pt" data-i18n-aria="type_aria"><option value="" data-i18n="anyType"></option></select><select id="gv" data-i18n-aria="gov_aria"><option value="" data-i18n="allGov"></option></select><input id="min" type="number" min="0" data-i18n-ph="ph_min" data-i18n-aria="ph_min"><input id="max" type="number" min="0" data-i18n-ph="ph_max" data-i18n-aria="ph_max"><select id="sort" data-i18n-aria="sort_by"><option value="newest" data-i18n="s_new"></option><option value="price_asc" data-i18n="s_asc"></option><option value="price_desc" data-i18n="s_desc"></option></select></div>
     <div id="list" class="grid"></div>
     <div class="row pager"><button id="prev" class="primary" data-i18n="prev"></button><button id="next" class="primary" data-i18n="next"></button><span id="pg" class="muted"></span></div>
   </section>
@@ -62,5 +62,5 @@
     <img src="img/villa.jpg" alt="" width="599" height="333" loading="lazy">
   </section>
 </main>
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/ui.js"></script><script src="js/pages/home.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/i18n.js"></script><script src="js/ui.js"></script><script src="js/pages/home.js"></script>
 </body></html>

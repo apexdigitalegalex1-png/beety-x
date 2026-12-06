@@ -1,83 +1,83 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تسجيل الدخول | BEETY X</title><meta name="description" content="سجّل دخولك أو أنشئ حسابًا في BEETY X، منصة العقارات المصرية للبيع والإيجار.">
+<title data-i18n="title_login">تسجيل الدخول | بيتي إكس</title><meta name="description" data-i18n-content="desc_login" content="سجّل دخولك أو أنشئ حسابًا في بيتي إكس، منصة العقارات المصرية للبيع والإيجار.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://challenges.cloudflare.com">
 
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Tajawal:wght@400;500;700&display=swap"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b3c5d"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/style.css"></head>
 <body class="auth-page"><header id="site-header"></header>
 <main class="auth">
-  <section class="auth-hero" aria-label="عن BEETY X">
-    <img class="hero-logo" src="img/logo.png" alt="BEETY X" width="84" height="84">
-    <h1>عقارك القادم يبدأ من هنا</h1>
-    <p>منصة مصرية تجمع البائع والمشتري والمستأجر في مكان واحد، بإعلانات موثّقة وبيانات محمية.</p>
+  <section class="auth-hero" data-i18n-aria="a_about_aria" aria-label="عن بيتي إكس">
+    <img class="hero-logo" src="img/logo.png" alt="بيتي إكس" data-i18n-alt="brand" width="84" height="84">
+    <h1 data-i18n="a_h1">عقارك القادم يبدأ من هنا</h1>
+    <p data-i18n="a_p">منصة مصرية تجمع البائع والمشتري والمستأجر في مكان واحد، بإعلانات موثّقة وبيانات محمية.</p>
     <ul class="hero-points">
-      <li>إعلانات تُراجَع قبل النشر</li>
-      <li>موقع العقار الدقيق وبياناتك لا تظهر لأي زائر</li>
-      <li>حساب واحد للبيع والشراء والإيجار</li>
+      <li data-i18n="a_pt1">إعلانات تُراجَع قبل النشر</li>
+      <li data-i18n="a_pt2">موقع العقار الدقيق وبياناتك لا تظهر لأي زائر</li>
+      <li data-i18n="a_pt3">حساب واحد للبيع والشراء والإيجار</li>
     </ul>
   </section>
 
   <section class="auth-card">
-    <div class="tabs" role="tablist" aria-label="نوع العملية">
-      <button type="button" role="tab" id="tabLogin" class="tab active" aria-selected="true" aria-controls="loginForm">تسجيل الدخول</button>
-      <button type="button" role="tab" id="tabReg" class="tab" aria-selected="false" aria-controls="regForm">حساب جديد</button>
+    <div class="tabs" role="tablist" data-i18n-aria="a_tabs_aria" aria-label="نوع العملية">
+      <button type="button" role="tab" id="tabLogin" class="tab active" aria-selected="true" aria-controls="loginForm" data-i18n="a_login_tab">تسجيل الدخول</button>
+      <button type="button" role="tab" id="tabReg" class="tab" aria-selected="false" aria-controls="regForm" data-i18n="a_reg_tab">حساب جديد</button>
     </div>
     <div id="formMsg" class="form-msg" role="alert" hidden></div>
 
     <form id="loginForm" class="auth-form" novalidate role="tabpanel" aria-labelledby="tabLogin">
-      <div class="field"><label for="l_phone">رقم الهاتف أو اسم المستخدم</label>
-        <input id="l_phone" name="identifier" autocomplete="username" placeholder="01012345678 أو amr_khaled" dir="ltr" required>
+      <div class="field"><label for="l_phone" data-i18n="l_id">رقم الهاتف أو اسم المستخدم</label>
+        <input id="l_phone" name="identifier" autocomplete="username" data-i18n-ph="l_id_ph" placeholder="01012345678 أو amr_khaled" dir="ltr" required>
         <small class="err" data-for="identifier"></small></div>
-      <div class="field"><label for="l_pw">كلمة المرور</label>
-        <div class="pw"><input id="l_pw" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="l_pw" aria-label="إظهار كلمة المرور">إظهار</button></div>
+      <div class="field"><label for="l_pw" data-i18n="password">كلمة المرور</label>
+        <div class="pw"><input id="l_pw" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="l_pw">إظهار</button></div>
         <small class="err" data-for="password"></small></div>
-      <button class="primary wide" type="submit">دخول</button>
-      <p class="alt"><a href="#" id="showForgot">نسيت كلمة المرور؟</a></p>
+      <button class="primary wide" type="submit" data-i18n="login">دخول</button>
+      <p class="alt"><a href="#" id="showForgot" data-i18n="forgot_q">نسيت كلمة المرور؟</a></p>
     </form>
 
     <form id="regForm" class="auth-form" novalidate role="tabpanel" aria-labelledby="tabReg" hidden>
-      <div class="field"><label for="r_name">الاسم</label>
-        <input id="r_name" name="name" autocomplete="name" placeholder="الاسم الكامل" required minlength="2" maxlength="80">
+      <div class="field"><label for="r_name" data-i18n="r_name">الاسم</label>
+        <input id="r_name" name="name" autocomplete="name" data-i18n-ph="r_name_ph" placeholder="الاسم الكامل" required minlength="2" maxlength="80">
         <small class="err" data-for="name"></small></div>
-      <div class="field"><label for="r_user">اسم المستخدم</label>
+      <div class="field"><label for="r_user" data-i18n="r_user">اسم المستخدم</label>
         <input id="r_user" name="username" autocomplete="username" placeholder="amr_khaled" dir="ltr" required minlength="3" maxlength="20" autocapitalize="none" spellcheck="false">
-        <small class="hint">3 إلى 20 حرفًا: حروف إنجليزية وأرقام و _ ، ويبدأ بحرف. لا يمكن تكراره.</small>
+        <small class="hint" data-i18n="r_user_hint">3 إلى 20 حرفًا: حروف إنجليزية وأرقام و _ ، ويبدأ بحرف. لا يمكن تكراره.</small>
         <small id="userStatus" class="status" aria-live="polite"></small>
         <small class="err" data-for="username"></small></div>
-      <div class="field"><label for="r_phone">رقم الهاتف</label>
+      <div class="field"><label for="r_phone" data-i18n="r_phone">رقم الهاتف</label>
         <input id="r_phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01012345678" dir="ltr" required>
-        <small class="hint">رقم مصري يبدأ بـ 010 أو 011 أو 012 أو 015</small>
+        <small class="hint" data-i18n="r_phone_hint">رقم مصري يبدأ بـ 010 أو 011 أو 012 أو 015</small>
         <small class="err" data-for="phone"></small></div>
-      <div class="field"><label for="r_email">البريد الإلكتروني <span class="opt">(اختياري)</span></label>
+      <div class="field"><label for="r_email"><span data-i18n="r_email">البريد الإلكتروني</span> <span class="opt" data-i18n="optional">(اختياري)</span></label>
         <input id="r_email" name="email" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr">
         <small class="err" data-for="email"></small></div>
-      <div class="field"><label for="r_pw">كلمة المرور</label>
-        <div class="pw"><input id="r_pw" name="password" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="eye" data-eye="r_pw" aria-label="إظهار كلمة المرور">إظهار</button></div>
-        <small class="hint">8 أحرف على الأقل وتحتوي على حروف وأرقام</small>
+      <div class="field"><label for="r_pw" data-i18n="password">كلمة المرور</label>
+        <div class="pw"><input id="r_pw" name="password" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="eye" data-eye="r_pw">إظهار</button></div>
+        <small class="hint" data-i18n="r_pw_hint">8 أحرف على الأقل وتحتوي على حروف وأرقام</small>
         <small class="err" data-for="password"></small></div>
-      <button class="primary wide" type="submit">إنشاء الحساب</button>
-      <p class="fineprint">التسجيل مباشر بدون كود تحقق. بإنشاء الحساب فأنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
+      <button class="primary wide" type="submit" data-i18n="r_submit">إنشاء الحساب</button>
+      <p class="fineprint" data-i18n="r_fine">التسجيل مباشر بدون كود تحقق. بإنشاء الحساب فأنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
     </form>
 
     <form id="otpForm" class="auth-form" novalidate hidden>
-      <h2>أدخل رمز التحقق</h2><p class="hint">أرسلنا رمزًا من 6 أرقام إلى هاتفك.</p>
-      <div class="field"><input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr" required><small class="err" data-for="code"></small></div>
-      <button class="primary wide" type="submit">تأكيد</button>
+      <h2 data-i18n="otp_h">أدخل رمز التحقق</h2><p class="hint" data-i18n="otp_p">أرسلنا رمزًا من 6 أرقام إلى هاتفك.</p>
+      <div class="field"><input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr" data-i18n-aria="fg_code" required><small class="err" data-for="code"></small></div>
+      <button class="primary wide" type="submit" data-i18n="confirm">تأكيد</button>
     </form>
 
     <form id="forgotForm" class="auth-form" novalidate hidden>
-      <h2>استعادة كلمة المرور</h2>
-      <div class="field"><label for="f_phone">رقم الهاتف</label><input id="f_phone" name="phone" inputmode="tel" dir="ltr" required><small class="err" data-for="phone"></small></div>
-      <button class="primary wide" type="submit">إرسال الرمز</button>
+      <h2 data-i18n="fg_h">استعادة كلمة المرور</h2>
+      <div class="field"><label for="f_phone" data-i18n="r_phone">رقم الهاتف</label><input id="f_phone" name="phone" inputmode="tel" dir="ltr" required><small class="err" data-for="phone"></small></div>
+      <button class="primary wide" type="submit" data-i18n="fg_send">إرسال الرمز</button>
       <div id="resetBox" hidden>
-        <div class="field"><label for="f_code">الرمز</label><input id="f_code" name="code" maxlength="6" inputmode="numeric" dir="ltr"></div>
-        <div class="field"><label for="f_new">كلمة المرور الجديدة</label><input id="f_new" name="newPassword" type="password" autocomplete="new-password"></div>
-        <button type="button" id="resetBtn" class="primary wide">تغيير كلمة المرور</button>
+        <div class="field"><label for="f_code" data-i18n="fg_code">الرمز</label><input id="f_code" name="code" maxlength="6" inputmode="numeric" dir="ltr"></div>
+        <div class="field"><label for="f_new" data-i18n="fg_new">كلمة المرور الجديدة</label><input id="f_new" name="newPassword" type="password" autocomplete="new-password"></div>
+        <button type="button" id="resetBtn" class="primary wide" data-i18n="fg_change">تغيير كلمة المرور</button>
       </div>
-      <p class="alt"><a href="#" id="backToLogin">الرجوع لتسجيل الدخول</a></p>
+      <p class="alt"><a href="#" id="backToLogin" data-i18n="fg_back">الرجوع لتسجيل الدخول</a></p>
     </form>
   </section>
 </main>
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/ui.js"></script><script src="js/pages/login.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/data.js"></script><script src="js/i18n.js"></script><script src="js/ui.js"></script><script src="js/pages/login.js"></script>
 </body></html>
