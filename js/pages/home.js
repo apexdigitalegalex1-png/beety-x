@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var page = 1, size = 12, $ = function (id) { return document.getElementById(id); };
+  var page = 1, size = 12, last = null, $ = function (id) { return document.getElementById(id); };
   var D = window.BX_DATA || { governorates: [], types: [] };
   function lang() { return UI.lang(); }
   function opt(v, label) { var o = document.createElement('option'); o.value = v; o.textContent = label; return o; }
@@ -39,14 +39,20 @@
     if ($('max').value) f.maxPrice = Number($('max').value);
     skeletons(6);
     var d = await UI.guard(function () { return BX.call('property.search', f); });
-    var list = $('list'); list.textContent = '';
-    if (!d) return;
-    if (!d.items.length) list.appendChild(UI.el('p', { class: 'empty-state', 'data-i18n': 'empty', text: UI.t('empty') }));
-    d.items.forEach(function (p) { list.appendChild(UI.propertyCard(p)); });
-    UI.applyLang(); UI.reveal(list);
-    $('pg').textContent = page + ' / ' + Math.max(1, Math.ceil(d.total / size));
-    $('prev').disabled = page <= 1; $('next').disabled = page * size >= d.total;
+    if (!d) { $('list').textContent = ''; return; }
+    last = d; render();
   }
+  // built from data, so it is re-rendered (without refetching) when the language changes
+  function render() {
+    var list = $('list'); list.textContent = '';
+    if (!last) return;
+    if (!last.items.length) list.appendChild(UI.el('p', { class: 'empty-state', 'data-i18n': 'empty', text: UI.t('empty') }));
+    last.items.forEach(function (p) { list.appendChild(UI.propertyCard(p)); });
+    UI.applyLang(); UI.reveal(list);
+    $('pg').textContent = UI.num(page) + ' / ' + UI.num(Math.max(1, Math.ceil(last.total / size)));
+    $('prev').disabled = page <= 1; $('next').disabled = page * size >= last.total;
+  }
+  document.addEventListener('bx:lang', render);
 
   var reload = UI.debounce(function () { page = 1; load(); }, 350);
   ['q', 'lt', 'pt', 'gv', 'min', 'max', 'sort'].forEach(function (id) { $(id).addEventListener('input', reload); });

@@ -8,6 +8,10 @@
   var STATUS_AR = { pending_review: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض', draft: 'مسودة', active: 'نشط', suspended: 'موقوف', pending: 'معلّق', open: 'مفتوحة', closed: 'مغلقة', sold: 'تم البيع', rented: 'تم التأجير', deleted: 'محذوف' };
   var ROLE_AR = { user: 'مستخدم', admin: 'أدمن', super_admin: 'مدير عام' };
   var TYPE_AR = { apartment: 'شقة', villa: 'فيلا', land: 'أرض', office: 'مكتب', shop: 'محل', chalet: 'شاليه', building: 'عمارة', other: 'أخرى' };
+  // audit log: action / target codes written by the backend -> Arabic (admin dashboard is Arabic-only)
+  var ACTION_AR = { 'auth.changePassword': 'تغيير كلمة المرور', 'auth.resetPassword': 'استعادة كلمة المرور', 'property.create': 'إضافة عقار', 'property.approve': 'اعتماد عقار', 'property.reject': 'رفض عقار',
+    'payment.approve': 'تأكيد دفعة', 'payment.reject': 'رفض دفعة', 'user.active': 'تفعيل مستخدم', 'user.suspended': 'إيقاف مستخدم', 'settings.upsert': 'حفظ إعداد', 'plan.create': 'إضافة باقة', 'coupon.create': 'إنشاء كوبون' };
+  var TARGET_AR = { User: 'مستخدم', Property: 'عقار', Payment: 'دفعة', SiteSettings: 'إعدادات', Plan: 'باقة', Coupon: 'كوبون' };
   var SECTIONS = [
     ['overview', 'نظرة عامة'], ['listings', 'مراجعة العقارات'], ['payments', 'المدفوعات'], ['users', 'المستخدمون'],
     ['plans', 'الباقات'], ['coupons', 'الكوبونات'], ['settings', 'إعدادات الموقع'], ['audit', 'سجل النشاط']
@@ -15,14 +19,16 @@
 
   function ar(map, k) { return map[k] || k || '—'; }
   function money(n) { return Number(n || 0).toLocaleString('ar-EG') + ' ج.م'; }
+  function gov(id) { return id ? UI.govName(id, 'ar') : ''; }
   function when(iso) { if (!iso) return '—'; var d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }); }
   function badge(text, kind) { return el('span', { class: 'badge ' + (kind || ''), text: text }); }
   function empty(msg) { return el('p', { class: 'empty', text: msg }); }
   function card(title, kids) { return el('section', { class: 'box adm-card' }, [el('h2', { text: title })].concat(kids || [])); }
   function msg(text, bad) { UI.toast(text, bad); }
   function errMsg(e) {
-    var m = { FORBIDDEN: 'غير مسموح لك بهذا الإجراء.', NOT_FOUND: 'العنصر غير موجود.', RATE_LIMITED: 'محاولات كثيرة، انتظر دقيقة.', UNAUTHENTICATED: 'انتهت الجلسة، سجّل الدخول من جديد.', VALIDATION_FAILED: 'تحقق من القيم المدخلة.' };
-    return m[e && e.code] || (e && e.message) || 'حدث خطأ.';
+    var m = { RATE_LIMITED: 'محاولات كثيرة، انتظر دقيقة.', VALIDATION_FAILED: 'تحقق من القيم المدخلة.' };
+    // never show the server's English message: map the error code through the Arabic dictionary
+    return m[e && e.code] || (window.BX_I18N && BX_I18N.ar['e_' + (e && e.code)]) || 'حدث خطأ.';
   }
   async function run(fn) { try { return await fn(); } catch (e) { if (e.code === 'UNAUTHENTICATED') { location.href = 'login.html'; return null; } msg(errMsg(e), true); return null; } }
   function field(label, input) { return el('div', { class: 'field' }, [el('label', { text: label }), input]); }
@@ -71,7 +77,8 @@
       };
       root.appendChild(el('article', { class: 'box adm-card' }, [
         el('h2', { text: p.title }),
-        el('div', { class: 'kvs' }, [line('النوع', ar(TYPE_AR, p.propertyType) + ' · ' + (p.listingType === 'rent' ? 'إيجار' : 'بيع')), line('السعر', money(p.price)), line('المحافظة', p.governorateId), line('الغرف', p.bedrooms), line('المساحة', p.sizeM2 ? p.sizeM2 + ' م²' : ''), line('العنوان (خاص)', p.addressPrivate), line('تاريخ الإضافة', when(p.createdAt))]),
+        el('div', { class: 'kvs' }, [line('النوع', ar(TYPE_AR, p.propertyType) + ' · ' + (p.listingType === 'rent' ? 'إيجار' : 'بيع')), line('السعر', money(p.price)), line('المحافظة', gov(p.governorateId)), line('الغرف', p.bedrooms), line('المساحة', p.sizeM2 ? p.sizeM2 + ' م²' : ''), line('الدور', p.floor), line('رقم التواصل (خاص)', p.contactPhone), line('العنوان (خاص)', p.addressPrivate), line('تاريخ الإضافة', when(p.createdAt))]),
+        (p.images && p.images.length) ? el('div', { class: 'adm-ph' }, p.images.map(function (im) { return el('a', { href: im.url, target: '_blank', rel: 'noopener' }, [el('img', { src: im.thumb, alt: p.title, loading: 'lazy' })]); })) : el('p', { class: 'muted', text: 'لا توجد صور مرفوعة' }),
         el('p', { class: 'desc', text: p.description || '' }),
         el('div', { class: 'row gap' }, [el('label', { class: 'chk', for: 'v_' + p.id }, [ver, el('span', { text: ' تم التحقق من المستندات (شارة التوثيق)' })])]),
         note,
@@ -176,7 +183,7 @@
 
   VIEWS.audit = async function (root) {
     var r = await run(function () { return BX.call('admin.audit.list', { limit: 100 }); }); if (!r) return;
-    root.appendChild(card('آخر 100 إجراء إداري', [r.items.length ? table(['الوقت', 'الإجراء', 'الهدف', 'المعرّف', 'المنفّذ'], r.items.map(function (a) { return [when(a.createdAt), a.action, a.targetType, a.targetId, a.actorId]; })) : empty('لا يوجد نشاط مسجّل.')]));
+    root.appendChild(card('آخر 100 إجراء إداري', [r.items.length ? table(['الوقت', 'الإجراء', 'الهدف', 'المعرّف', 'المنفّذ'], r.items.map(function (a) { return [when(a.createdAt), ar(ACTION_AR, a.action), ar(TARGET_AR, a.targetType), a.targetId, a.actorId]; })) : empty('لا يوجد نشاط مسجّل.')]));
   };
 
   // ---------- shell ----------
