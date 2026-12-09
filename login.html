@@ -49,7 +49,7 @@
         <input id="r_phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01012345678" dir="ltr" required>
         <small class="hint" data-i18n="r_phone_hint">رقم مصري يبدأ بـ 010 أو 011 أو 012 أو 015</small>
         <small class="err" data-for="phone"></small></div>
-      <div class="field"><label for="r_email"><span data-i18n="r_email">البريد الإلكتروني</span> <span class="opt" data-i18n="optional">(اختياري)</span></label>
+      <div class="field"><label for="r_email"><span data-i18n="r_email">البريد الإلكتروني</span> <span class="opt" id="r_email_opt" data-i18n="optional">(اختياري)</span></label>
         <input id="r_email" name="email" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr">
         <small class="err" data-for="email"></small></div>
       <div class="field"><label for="r_pw" data-i18n="password">كلمة المرور</label>
@@ -57,18 +57,20 @@
         <small class="hint" data-i18n="r_pw_hint">8 أحرف على الأقل وتحتوي على حروف وأرقام</small>
         <small class="err" data-for="password"></small></div>
       <button class="primary wide" type="submit" data-i18n="r_submit">إنشاء الحساب</button>
-      <p class="fineprint" data-i18n="r_fine">التسجيل مباشر بدون كود تحقق. بإنشاء الحساب فأنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
+      <p class="fineprint" id="r_fine" data-i18n="r_fine">التسجيل مباشر بدون كود تحقق. بإنشاء الحساب فأنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
     </form>
 
     <form id="otpForm" class="auth-form" novalidate hidden>
-      <h2 data-i18n="otp_h">أدخل رمز التحقق</h2><p class="hint" data-i18n="otp_p">أرسلنا رمزًا من 6 أرقام إلى هاتفك.</p>
+      <h2 data-i18n="otp_h">أدخل رمز التحقق</h2><p class="hint" id="otp_p" data-i18n="otp_p">أرسلنا رمزًا من 6 أرقام إلى هاتفك.</p>
       <div class="field"><input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr" data-i18n-aria="fg_code" required><small class="err" data-for="code"></small></div>
       <button class="primary wide" type="submit" data-i18n="confirm">تأكيد</button>
+      <p class="alt" id="otpEmailTools" hidden><button type="button" id="resendBtn" class="linklike" data-i18n="otp_resend">إعادة إرسال الرمز</button> · <a href="#" id="otpBack" data-i18n="otp_back">تعديل بياناتي</a></p>
     </form>
 
     <form id="forgotForm" class="auth-form" novalidate hidden>
       <h2 data-i18n="fg_h">استعادة كلمة المرور</h2>
-      <div class="field"><label for="f_phone" data-i18n="r_phone">رقم الهاتف</label><input id="f_phone" name="phone" inputmode="tel" dir="ltr" required><small class="err" data-for="phone"></small></div>
+      <div class="field" id="fgPhone"><label for="f_phone" data-i18n="r_phone">رقم الهاتف</label><input id="f_phone" name="phone" inputmode="tel" dir="ltr" required><small class="err" data-for="phone"></small></div>
+      <div class="field" id="fgEmail" hidden><label for="f_email" data-i18n="fg_email">البريد الإلكتروني</label><input id="f_email" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" disabled><small class="err" data-for="email"></small></div>
       <button class="primary wide" type="submit" data-i18n="fg_send">إرسال الرمز</button>
       <div id="resetBox" hidden>
         <div class="field"><label for="f_code" data-i18n="fg_code">الرمز</label><input id="f_code" name="code" maxlength="6" inputmode="numeric" dir="ltr"></div>
