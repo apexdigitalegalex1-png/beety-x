@@ -28,6 +28,8 @@
     me: function () { return call('auth.me'); },
     isLoggedIn: function () { return !!getToken(); },
     changePassword: function (p) { return call('auth.changePassword', p); },
+    resend: function (p) { return call('auth.resendVerification', p); },
+    config: function () { return call('auth.config', {}); },
     forgot: function (p) { return call('auth.forgotPassword', p); },
     reset: function (p) { return call('auth.resetPassword', p); }
   };

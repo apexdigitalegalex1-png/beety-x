@@ -284,3 +284,42 @@ window.BX_I18N = {
     fin_core_s: 'Unfinished'
   }
 };
+/* Email verification (v0.5.0) */
+Object.assign(window.BX_I18N.ar, {
+  r_fine_email: "سنرسل رمز تحقق إلى بريدك الإلكتروني لتفعيل الحساب. بإنشاء الحساب فأنت توافق على شروط الاستخدام وسياسة الخصوصية.",
+  otp_p_email: "أرسلنا رمزًا من 6 أرقام إلى بريدك {email}. افتح بريدك (وتفقّد البريد المزعج) ثم اكتب الرمز هنا. الرمز صالح لمدة 10 دقائق.",
+  otp_sent_email: "تم إرسال رمز التحقق إلى بريدك الإلكتروني. لا نضمن وقت الوصول، فتفقّد البريد المزعج إن تأخّر.",
+  otp_resend: "إعادة إرسال الرمز",
+  otp_resend_in: "إعادة الإرسال بعد {s} ثانية",
+  otp_back: "تعديل بياناتي",
+  fg_email: "البريد الإلكتروني",
+  fg_sent_email: "إذا كان البريد مسجّلًا ومُفعّلًا فسيصلك رمز خلال دقائق. تفقّد البريد المزعج أيضًا.",
+  login_unverified: "حسابك لم يُفعَّل بعد. أنشئ الحساب مرة أخرى بنفس رقم الهاتف ليصلك رمز جديد على بريدك.",
+  e_EMAIL_TAKEN: "هذا البريد مستخدم في حساب آخر.",
+  e_EMAIL_COOLDOWN: "انتظر قليلًا قبل طلب رمز جديد.",
+  e_EMAIL_RATE_LIMITED: "طلبت رموزًا كثيرة. حاول مرة أخرى بعد ساعة.",
+  e_EMAIL_QUOTA_EXHAUSTED: "وصل النظام للحد اليومي لإرسال الرسائل. حاول غدًا أو تواصل مع الدعم.",
+  e_EMAIL_SEND_FAILED: "تعذّر إرسال الرسالة الآن. لم يتم تفعيل أي شيء، حاول مرة أخرى بعد قليل.",
+  e_EMAIL_NOT_AUTHORIZED: "خدمة البريد غير مُفعّلة على الخادم بعد. تواصل مع الدعم.",
+  e_EMAIL_INVALID: "عنوان البريد الإلكتروني غير صحيح.",
+  e_NOT_AVAILABLE: "هذه الخدمة غير مُفعّلة."
+});
+Object.assign(window.BX_I18N.en, {
+  r_fine_email: "We will email you a verification code to activate your account. By creating an account you agree to the terms of use and privacy policy.",
+  otp_p_email: "We sent a 6-digit code to {email}. Open your inbox (and check Spam), then enter the code here. It is valid for 10 minutes.",
+  otp_sent_email: "A verification code was sent to your email. Delivery time is not guaranteed; check Spam if it is late.",
+  otp_resend: "Resend code",
+  otp_resend_in: "Resend in {s}s",
+  otp_back: "Edit my details",
+  fg_email: "Email",
+  fg_sent_email: "If the email is registered and verified, a code will arrive within a few minutes. Check Spam too.",
+  login_unverified: "Your account is not activated yet. Register again with the same phone number to get a new code by email.",
+  e_EMAIL_TAKEN: "This email is used by another account.",
+  e_EMAIL_COOLDOWN: "Please wait a moment before requesting another code.",
+  e_EMAIL_RATE_LIMITED: "Too many codes requested. Try again in an hour.",
+  e_EMAIL_QUOTA_EXHAUSTED: "The system reached its daily email limit. Try again tomorrow or contact support.",
+  e_EMAIL_SEND_FAILED: "We could not send the email right now. Nothing was activated; please try again shortly.",
+  e_EMAIL_NOT_AUTHORIZED: "Email sending is not enabled on the server yet. Please contact support.",
+  e_EMAIL_INVALID: "Invalid email address.",
+  e_NOT_AVAILABLE: "This feature is not enabled."
+});
