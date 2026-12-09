@@ -27,7 +27,7 @@
 
     <form id="loginForm" class="auth-form" novalidate role="tabpanel" aria-labelledby="tabLogin">
       <div class="field"><label for="l_phone" data-i18n="l_id">رقم الهاتف أو اسم المستخدم</label>
-        <input id="l_phone" name="identifier" autocomplete="username" data-i18n-ph="l_id_ph" placeholder="01012345678 أو amr_khaled" dir="ltr" required>
+        <input id="l_phone" name="identifier" autocomplete="username" data-i18n-ph="l_id_ph" placeholder="01000000000 أو name" dir="ltr" required>
         <small class="err" data-for="identifier"></small></div>
       <div class="field"><label for="l_pw" data-i18n="password">كلمة المرور</label>
         <div class="pw"><input id="l_pw" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="l_pw">إظهار</button></div>
@@ -41,12 +41,12 @@
         <input id="r_name" name="name" autocomplete="name" data-i18n-ph="r_name_ph" placeholder="الاسم الكامل" required minlength="2" maxlength="80">
         <small class="err" data-for="name"></small></div>
       <div class="field"><label for="r_user" data-i18n="r_user">اسم المستخدم</label>
-        <input id="r_user" name="username" autocomplete="username" placeholder="amr_khaled" dir="ltr" required minlength="3" maxlength="20" autocapitalize="none" spellcheck="false">
+        <input id="r_user" name="username" autocomplete="username" placeholder="name" dir="ltr" required minlength="3" maxlength="20" autocapitalize="none" spellcheck="false">
         <small class="hint" data-i18n="r_user_hint">3 إلى 20 حرفًا: حروف إنجليزية وأرقام و _ ، ويبدأ بحرف. لا يمكن تكراره.</small>
         <small id="userStatus" class="status" aria-live="polite"></small>
         <small class="err" data-for="username"></small></div>
       <div class="field"><label for="r_phone" data-i18n="r_phone">رقم الهاتف</label>
-        <input id="r_phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01012345678" dir="ltr" required>
+        <input id="r_phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01000000000" dir="ltr" required>
         <small class="hint" data-i18n="r_phone_hint">رقم مصري يبدأ بـ 010 أو 011 أو 012 أو 015</small>
         <small class="err" data-for="phone"></small></div>
       <div class="field"><label for="r_email"><span data-i18n="r_email">البريد الإلكتروني</span> <span class="opt" id="r_email_opt" data-i18n="optional">(اختياري)</span></label>
