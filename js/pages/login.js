@@ -3,7 +3,8 @@
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
   var forms = ['loginForm', 'regForm', 'otpForm', 'forgotForm'];
-  var pending = null, pendingPw = null, fphone = null;
+  var pending = null, pendingPw = null, fphone = null, femail = null;
+  var mode = 'none', emailHint = '', cdTimer = null, cdLeft = 0;   // mode comes from the server (auth.config)
 
   var T = UI.t;
   // backend field-error code -> message key suffix
@@ -42,6 +43,8 @@
     clearErrors(); lastErr = { form: form, e: e };
     if (e && e.code === 'USERNAME_TAKEN' && fieldError(form, 'username', T('e_USERNAME_TAKEN'))) { setStatus('', ''); return; }
     if (e && e.code === 'PHONE_TAKEN' && fieldError(form, 'phone', T('e_PHONE_TAKEN'))) return;
+    if (e && e.code === 'EMAIL_TAKEN' && fieldError(form, 'email', T('e_EMAIL_TAKEN'))) return;
+    if (e && e.code === 'ACCOUNT_INACTIVE' && mode === 'email' && form.id === 'loginForm') { message(T('login_unverified')); return; }
     if (e && e.code === 'VALIDATION_FAILED' && Array.isArray(e.details)) e.details.forEach(function (d) { if (form.id === 'loginForm' && (d.field === 'phone' || d.field === 'username')) d.field = 'identifier'; });
     if (e && e.code === 'VALIDATION_FAILED' && Array.isArray(e.details) && e.details.length) {
       var general = true;
@@ -60,7 +63,7 @@
 
   async function submit(form, btn, work) {
     var label = btn.textContent; btn.disabled = true; btn.textContent = T('working'); clearErrors();
-    try { await work(); } catch (e) { showError(form, e); } finally { btn.disabled = false; btn.textContent = label; }
+    try { await work(); } catch (e) { showError(form, e); } finally { btn.disabled = false; btn.textContent = label; if (btn.id === 'resendBtn') renderResend(); }
   }
   function sub(form) { return form.querySelector('button.primary[type="submit"]'); }
 
@@ -86,13 +89,42 @@
   $('regForm').onsubmit = function (e) {
     e.preventDefault();
     submit(e.target, sub(e.target), async function () {
-      var p = data(e.target); p.device = device();
+      var p = data(e.target); p.device = device(); p.lang = UI.lang();
       var r = await BX.Auth.register(p);
-      if (r && r.session) { location.href = home(r); return; }          // SMS code switched off on the server
-      pending = p.phone; pendingPw = p.password; show('otpForm');             // SMS code required
-      message(r && r.devOtp ? T('dev_otp') + r.devOtp : T('otp_sent'), true);
+      if (r && r.session) { location.href = home(r); return; }          // verification switched off on the server
+      pending = p.phone; pendingPw = p.password; show('otpForm');
+      if (r && r.channel === 'email') { emailHint = r.emailHint || p.email || ''; renderOtpIntro(); startCountdown(r.cooldownSec || 60); message(T('otp_sent_email'), true); }
+      else { emailHint = ''; renderOtpIntro(); message(r && r.devOtp ? T('dev_otp') + r.devOtp : T('otp_sent'), true); }
     });
   };
+
+  function renderOtpIntro() {
+    var emailMode = !!emailHint;
+    $('otp_p').textContent = emailMode ? T('otp_p_email').replace('{email}', emailHint) : T('otp_p');
+    $('otpEmailTools').hidden = !emailMode;
+  }
+  function renderResend() {
+    var b = $('resendBtn'); b.disabled = cdLeft > 0;
+    b.textContent = cdLeft > 0 ? T('otp_resend_in').replace('{s}', String(cdLeft)) : T('otp_resend');
+  }
+  function startCountdown(sec) {
+    clearInterval(cdTimer); cdLeft = Math.max(0, Math.ceil(sec)); renderResend();
+    if (!cdLeft) return;
+    cdTimer = setInterval(function () { cdLeft--; renderResend(); if (cdLeft <= 0) clearInterval(cdTimer); }, 1000);
+  }
+  $('resendBtn').onclick = function () {
+    if (cdLeft > 0) return;
+    submit($('otpForm'), $('resendBtn'), async function () {
+      try {
+        var r = await BX.Auth.resend({ phone: pending, password: pendingPw, lang: UI.lang() });
+        emailHint = r.emailHint || emailHint; renderOtpIntro(); startCountdown(r.cooldownSec || 60); message(T('otp_sent_email'), true);
+      } catch (e) {
+        if (e && e.code === 'EMAIL_COOLDOWN' && e.details && e.details.retryAfterSec) startCountdown(e.details.retryAfterSec);
+        throw e;
+      }
+    });
+  };
+  $('otpBack').onclick = function (ev) { ev.preventDefault(); clearInterval(cdTimer); show('regForm'); };
 
   $('otpForm').onsubmit = function (e) {
     e.preventDefault();
@@ -105,15 +137,17 @@
   $('forgotForm').onsubmit = function (e) {
     e.preventDefault();
     submit(e.target, sub(e.target), async function () {
-      fphone = data(e.target).phone;
-      var r = await BX.Auth.forgot({ phone: fphone }); $('resetBox').hidden = false;
-      message(r && r.devOtp ? T('dev_otp') + r.devOtp : T('fg_sent'), true);
+      var d = data(e.target), r;
+      if (mode === 'email') { femail = (d.email || '').toLowerCase(); r = await BX.Auth.forgot({ email: femail, lang: UI.lang() }); }
+      else { fphone = d.phone; r = await BX.Auth.forgot({ phone: fphone }); }
+      $('resetBox').hidden = false;
+      message(mode === 'email' ? T('fg_sent_email') : (r && r.devOtp ? T('dev_otp') + r.devOtp : T('fg_sent')), true);
     });
   };
   $('resetBtn').onclick = function () {
     var f = $('forgotForm'), d = data(f);
     submit(f, $('resetBtn'), async function () {
-      await BX.Auth.reset({ phone: fphone, code: d.code, newPassword: d.newPassword });
+      await BX.Auth.reset(mode === 'email' ? { email: femail, code: d.code, newPassword: d.newPassword } : { phone: fphone, code: d.code, newPassword: d.newPassword });
       show('loginForm'); message(T('pw_changed'), true);
     });
   };
@@ -138,9 +172,19 @@
 
   // language switch: re-translate everything that was built from JS
   document.addEventListener('bx:lang', function () {
-    syncEyes(); setStatus(statusKey, statusCls);
+    syncEyes(); setStatus(statusKey, statusCls); renderOtpIntro(); renderResend(); applyMode();
     var msg = $('formMsg'); if (!msg.hidden && lastErr) showError(lastErr.form, lastErr.e); else if (!msg.hidden) msg.hidden = true;
   });
+  // The server decides how accounts are verified; the page adapts (falls back to the classic form if the call fails).
+  function applyMode() {
+    var email = mode === 'email';
+    $('r_email').required = email; $('r_email_opt').hidden = email;
+    $('r_fine').textContent = T(email ? 'r_fine_email' : 'r_fine');
+    $('fgPhone').hidden = email; $('fgEmail').hidden = !email;
+    $('f_phone').disabled = email; $('f_email').disabled = !email;
+  }
+  applyMode();
+  BX.Auth.config().then(function (c) { mode = (c && c.verification) || 'none'; applyMode(); }).catch(function () {});
   syncEyes();
   show('loginForm');
 })();
