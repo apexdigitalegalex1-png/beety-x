@@ -67,6 +67,36 @@
       <p class="alt" id="otpEmailTools" hidden><button type="button" id="resendBtn" class="linklike" data-i18n="otp_resend">إعادة إرسال الرمز</button> · <a href="#" id="otpBack" data-i18n="otp_back">تعديل بياناتي</a></p>
     </form>
 
+
+    <form id="mfaForm" class="auth-form" novalidate hidden>
+      <h2 id="mfaTitle" data-i18n="mfa_title_verify">التحقق بخطوتين</h2>
+      <p class="hint" id="mfaIntro" data-i18n="mfa_verify_p">اكتب الرمز من تطبيق المصادقة، أو أحد رموز الاسترداد.</p>
+      <div id="mfaSetup" hidden>
+        <p class="hint" data-i18n="mfa_enroll_p">افتح تطبيق مصادقة (Google Authenticator أو Microsoft Authenticator)، أضف حسابًا بالمفتاح التالي، ثم اكتب الرمز المكوّن من 6 أرقام.</p>
+        <p class="hint"><span data-i18n="mfa_secret">المفتاح</span>: <code id="mfaSecret" dir="ltr"></code> <a id="mfaLink" href="#" data-i18n="mfa_open_app">فتح في التطبيق</a></p>
+      </div>
+      <div class="field"><label for="m_code" data-i18n="mfa_code">الرمز</label>
+        <input id="m_code" name="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="9" required>
+        <small class="err" data-for="code"></small></div>
+      <button class="primary wide" type="submit" data-i18n="confirm">تأكيد</button>
+      <p class="alt"><a href="#" id="mfaCancel" data-i18n="cancel">إلغاء</a></p>
+    </form>
+
+    <section id="recoveryBox" class="auth-form" hidden>
+      <h2 data-i18n="mfa_recovery_title">رموز الاسترداد</h2>
+      <p class="hint" data-i18n="mfa_recovery_p">احفظ هذه الرموز في مكان آمن. كل رمز يعمل مرة واحدة إذا ضاع هاتفك، ولن تظهر مرة أخرى.</p>
+      <pre id="recoveryList" dir="ltr"></pre>
+      <button class="primary wide" type="button" id="recoverySaved" data-i18n="mfa_recovery_saved">حفظتها، متابعة</button>
+    </section>
+
+    <form id="pwForm" class="auth-form" novalidate hidden>
+      <h2 data-i18n="pw_force_title">غيّر كلمة المرور المؤقتة</h2>
+      <p class="hint" data-i18n="pw_force_p">لا يمكنك استخدام لوحة الإدارة قبل اختيار كلمة مرور جديدة.</p>
+      <div class="field"><label for="pf_cur" data-i18n="pw_current">كلمة المرور المؤقتة</label><input id="pf_cur" name="currentPassword" type="password" autocomplete="current-password" required><small class="err" data-for="currentPassword"></small></div>
+      <div class="field"><label for="pf_new" data-i18n="pw_new">كلمة المرور الجديدة</label><input id="pf_new" name="newPassword" type="password" autocomplete="new-password" required><small class="err" data-for="newPassword"></small></div>
+      <button class="primary wide" type="submit" data-i18n="pw_save">حفظ</button>
+    </form>
+
     <form id="forgotForm" class="auth-form" novalidate hidden>
       <h2 data-i18n="fg_h">استعادة كلمة المرور</h2>
       <div class="field" id="fgPhone"><label for="f_phone" data-i18n="r_phone">رقم الهاتف</label><input id="f_phone" name="phone" inputmode="tel" dir="ltr" required><small class="err" data-for="phone"></small></div>
