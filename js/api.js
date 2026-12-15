@@ -23,7 +23,11 @@
   var Auth = {
     register: async function (p) { var d = await call('auth.register', p); if (d && d.session) setToken(d.session.token); return d; },
     verify: async function (p) { var d = await call('auth.verifyRegistration', p); setToken(d.session.token); return d; },
-    login: async function (p) { var d = await call('auth.login', p); setToken(d.session.token); return d; },
+    login: async function (p) { var d = await call('auth.login', p); if (d && d.session) setToken(d.session.token); return d; },   // staff get { mfa, challenge } instead of a session
+    mfaEnrollStart: function (p) { return call('auth.mfa.enrollStart', p); },
+    mfaEnrollConfirm: async function (p) { var d = await call('auth.mfa.enrollConfirm', p); setToken(d.session.token); return d; },
+    mfaVerify: async function (p) { var d = await call('auth.mfa.verify', p); setToken(d.session.token); return d; },
+    changePassword: function (p) { return call('auth.changePassword', p); },
     logout: async function () { try { await call('auth.logout'); } finally { setToken(null); } },
     me: function () { return call('auth.me'); },
     isLoggedIn: function () { return !!getToken(); },
