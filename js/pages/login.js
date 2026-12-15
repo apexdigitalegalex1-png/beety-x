@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
-  var forms = ['loginForm', 'regForm', 'otpForm', 'forgotForm'];
+  var forms = ['loginForm', 'regForm', 'otpForm', 'forgotForm', 'mfaForm', 'recoveryBox', 'pwForm'];
+  var chal = null, mfaKind = null, afterRecovery = null;   // staff 2FA state (the challenge token proves the password step)
   var pending = null, pendingPw = null, fphone = null, femail = null;
   var mode = 'none', emailHint = '', cdTimer = null, cdLeft = 0;   // mode comes from the server (auth.config)
 
@@ -58,7 +59,7 @@
     message(UI.errText(e));
   }
   function data(f) { var o = {}; new FormData(f).forEach(function (v, k) { if (v !== '') o[k] = String(v).trim(); }); return o; }
-  function home(r) { var role = r && r.user && r.user.role; return (role === 'admin' || role === 'super_admin') ? 'admin.html' : 'account.html'; }
+  function home(r) { var role = r && r.user && r.user.role; return (role === 'admin' || role === 'super_admin' || role === 'staff') ? 'admin.html' : 'account.html'; }
   function device() { return navigator.userAgent.slice(0, 100); }
 
   async function submit(form, btn, work) {
@@ -82,7 +83,9 @@
       var f = data(e.target), id = (f.identifier || '').trim();
       var p = { password: f.password, device: device() };
       if (/^[+\d\u0660-\u0669\u06F0-\u06F9][\d\s\-+()\u0660-\u0669\u06F0-\u06F9]*$/.test(id)) p.phone = id; else p.username = id.toLowerCase();
-      var r = await BX.Auth.login(p); location.href = home(r);
+      var r = await BX.Auth.login(p);
+      if (r && r.mfa) { await startMfa(r); return; }   // staff: password is only step 1
+      location.href = home(r);
     });
   };
 
@@ -95,6 +98,47 @@
       pending = p.phone; pendingPw = p.password; show('otpForm');
       if (r && r.channel === 'email') { emailHint = r.emailHint || p.email || ''; renderOtpIntro(); startCountdown(r.cooldownSec || 60); message(T('otp_sent_email'), true); }
       else { emailHint = ''; renderOtpIntro(); message(r && r.devOtp ? T('dev_otp') + r.devOtp : T('otp_sent'), true); }
+    });
+  };
+
+  // ---------- staff two-factor ----------
+  async function startMfa(r) {
+    chal = r.challenge; mfaKind = r.mfa; show('mfaForm'); $('m_code').value = '';
+    var enroll = r.mfa === 'enroll';
+    $('mfaSetup').hidden = !enroll; $('mfaTitle').textContent = T(enroll ? 'mfa_title_enroll' : 'mfa_title_verify');
+    $('mfaIntro').hidden = enroll; $('m_code').maxLength = enroll ? 6 : 9;
+    if (enroll) {
+      var s = await BX.Auth.mfaEnrollStart({ challenge: chal });
+      $('mfaSecret').textContent = s.secret; $('mfaLink').href = s.otpauthUri;
+    }
+    $('m_code').focus();
+  }
+  function afterSignIn(r) {
+    if (r && r.mustChangePassword) { show('pwForm'); return; }
+    location.href = home(r);
+  }
+  $('mfaForm').onsubmit = function (e) {
+    e.preventDefault();
+    submit(e.target, sub(e.target), async function () {
+      var code = (data(e.target).code || '').trim(), r;
+      if (mfaKind === 'enroll') {
+        r = await BX.Auth.mfaEnrollConfirm({ challenge: chal, code: code, device: device() });
+        $('recoveryList').textContent = (r.recoveryCodes || []).join('\n');
+        afterRecovery = function () { afterSignIn(r); };
+        show('recoveryBox');
+        return;
+      }
+      r = await BX.Auth.mfaVerify({ challenge: chal, code: code, device: device() });
+      afterSignIn(r);
+    });
+  };
+  $('mfaCancel').onclick = function (ev) { ev.preventDefault(); chal = null; BX.setToken(null); show('loginForm'); };
+  $('recoverySaved').onclick = function () { if (afterRecovery) afterRecovery(); };
+  $('pwForm').onsubmit = function (e) {
+    e.preventDefault();
+    submit(e.target, sub(e.target), async function () {
+      var f = data(e.target); await BX.Auth.changePassword({ currentPassword: f.currentPassword, newPassword: f.newPassword });
+      location.href = 'admin.html';
     });
   };
 

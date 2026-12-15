@@ -6,16 +6,22 @@
   var current = 'overview';
 
   var STATUS_AR = { pending_review: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض', draft: 'مسودة', active: 'نشط', suspended: 'موقوف', pending: 'معلّق', open: 'مفتوحة', closed: 'مغلقة', sold: 'تم البيع', rented: 'تم التأجير', deleted: 'محذوف' };
-  var ROLE_AR = { user: 'مستخدم', admin: 'أدمن', super_admin: 'مدير عام' };
+  var ROLE_AR = { user: 'مستخدم', admin: 'أدمن (قديم)', staff: 'موظف', super_admin: 'مدير عام' };
   var TYPE_AR = { apartment: 'شقة', villa: 'فيلا', land: 'أرض', office: 'مكتب', shop: 'محل', chalet: 'شاليه', building: 'عمارة', other: 'أخرى' };
   // audit log: action / target codes written by the backend -> Arabic (admin dashboard is Arabic-only)
   var ACTION_AR = { 'auth.changePassword': 'تغيير كلمة المرور', 'auth.resetPassword': 'استعادة كلمة المرور', 'property.create': 'إضافة عقار', 'property.approve': 'اعتماد عقار', 'property.reject': 'رفض عقار',
     'payment.approve': 'تأكيد دفعة', 'payment.reject': 'رفض دفعة', 'user.active': 'تفعيل مستخدم', 'user.suspended': 'إيقاف مستخدم', 'settings.upsert': 'حفظ إعداد', 'plan.create': 'إضافة باقة', 'coupon.create': 'إنشاء كوبون' };
   var TARGET_AR = { User: 'مستخدم', Property: 'عقار', Payment: 'دفعة', SiteSettings: 'إعدادات', Plan: 'باقة', Coupon: 'كوبون' };
+  // [key, title, permission(s) that make the item VISIBLE]. Visibility is cosmetic: every call is authorised again by the server.
   var SECTIONS = [
-    ['overview', 'نظرة عامة'], ['listings', 'مراجعة العقارات'], ['payments', 'المدفوعات'], ['users', 'المستخدمون'],
-    ['plans', 'الباقات'], ['coupons', 'الكوبونات'], ['settings', 'إعدادات الموقع'], ['audit', 'سجل النشاط']
+    ['overview', 'نظرة عامة', 'dashboard.view'], ['listings', 'مراجعة العقارات', 'properties.read'], ['payments', 'المدفوعات', 'payments.read'], ['users', 'المستخدمون', 'users.read'],
+    ['plans', 'الباقات', 'plans.manage'], ['coupons', 'الكوبونات', 'coupons.manage'], ['settings', 'إعدادات الموقع', 'settings.manage'], ['audit', 'سجل الإجراءات القديم', 'audit.read']
   ];
+  var me = null;
+  function can(perm) {
+    if (!perm) return true; if (!me || !me.staff || !me.staff.active) return false; if (me.staff.isSuper) return true;
+    var have = me.staff.permissions || []; return (Array.isArray(perm) ? perm : [perm]).some(function (p) { return have.indexOf(p) !== -1; });
+  }
 
   function ar(map, k) { return map[k] || k || '—'; }
   function money(n) { return Number(n || 0).toLocaleString('ar-EG') + ' ج.م'; }
@@ -195,19 +201,27 @@
     $('title').textContent = (SECTIONS.filter(function (s) { return s[0] === current; })[0] || [])[1] || '';
     Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('active', b.getAttribute('data-k') === current); });
   }
-  function go(k) { current = k; try { history.replaceState(null, '', '#' + k); } catch (e) {} $('side').classList.remove('open'); render(); }
+  function go(k, params) { current = k; BXAdmin.params = params || {}; try { history.replaceState(null, '', '#' + k); } catch (e) {} $('side').classList.remove('open'); render(); }
 
   async function boot() {
     if (!BX.Auth.isLoggedIn()) { location.href = 'login.html'; return; }
-    var me; try { me = await BX.Auth.me(); } catch (e) { location.href = 'login.html'; return; }
-    if (!me || (me.role !== 'admin' && me.role !== 'super_admin')) { $('denied').hidden = false; document.querySelector('.adm').hidden = true; return; }
-    $('who').textContent = me.name + ' · ' + ar(ROLE_AR, me.role);
-    SECTIONS.forEach(function (s) { var b = el('button', { type: 'button', class: 'nav-item', 'data-k': s[0], text: s[1] }); b.onclick = function () { go(s[0]); }; $('nav').appendChild(b); });
+    try { me = await BX.Auth.me(); } catch (e) { location.href = 'login.html'; return; }
+    if (!me || !me.staff || !me.staff.active) { $('denied').hidden = false; document.querySelector('.adm').hidden = true; return; }   // not an active staff principal (or no 2FA / no role): the server would refuse anyway
+    BXAdmin.me = me;
+    $('who').textContent = me.name + ' · ' + (BXAdmin.roleLabel ? BXAdmin.roleLabel(me.staff.roleKey) : ar(ROLE_AR, me.role)) + (me.staff.employeeId ? ' · ' + me.staff.employeeId : '');
+    var allowed = SECTIONS.filter(function (s) { return can(s[2]); });
+    if (!allowed.length) allowed = [['mine', 'حسابي', null]];
+    allowed.forEach(function (s) { var b = el('button', { type: 'button', class: 'nav-item', 'data-k': s[0], text: s[1] }); b.onclick = function () { go(s[0]); }; $('nav').appendChild(b); });
+    current = allowed[0][0];
     $('menu').onclick = function () { $('side').classList.toggle('open'); };
     $('refresh').onclick = render;
     $('out').onclick = async function () { try { await BX.Auth.logout(); } catch (e) {} location.href = 'index.html'; };
-    var h = (location.hash || '').slice(1); if (VIEWS[h]) current = h;
+    var h = (location.hash || '').slice(1); if (VIEWS[h] && allowed.some(function (s) { return s[0] === h; })) current = h;
+    window.addEventListener('hashchange', function () { var k = (location.hash || '').slice(1); if (k !== current && VIEWS[k] && allowed.some(function (s) { return s[0] === k; })) { current = k; $('side').classList.remove('open'); render(); } });   // deep links / back button
     render();
   }
+  // Helpers + registry for admin-staff.js (employee management screens), which is loaded right after this file.
+  var BXAdmin = window.BXAdmin = { $: $, el: el, card: card, table: table, btn: btn, field: field, input: input, msg: msg, run: run, when: when, badge: badge, empty: empty, ar: ar, money: money,
+    VIEWS: VIEWS, SECTIONS: SECTIONS, go: go, render: render, can: can, me: null, params: {}, current: function () { return current; } };
   document.addEventListener('DOMContentLoaded', boot);
 })();
