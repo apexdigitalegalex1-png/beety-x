@@ -242,3 +242,12 @@ a{transition:color .15s}
 /* link-styled button (resend code) */
 .linklike{background:none;border:0;padding:0;font:inherit;color:var(--accent,#0b6bcb);cursor:pointer;text-decoration:underline}
 .linklike:disabled{color:var(--muted,#6b7a89);cursor:not-allowed;text-decoration:none}
+
+/* ---- staff management (v0.6.0) ---- */
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
+.perm-group{border:1px solid var(--line,#d6e0ea);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.perm-group .chk{display:flex;align-items:center;gap:6px;font-size:.9rem}
+.warn-box{border:1px solid #e0b04a;background:#fff7e0;color:#4d3a00;border-radius:10px;padding:12px;margin-top:12px}
+.mono{font-family:Consolas,Menlo,monospace;font-size:1rem;margin:4px 0;word-break:break-all;user-select:all}
+button.danger{background:#b3261e;color:#fff;border:0;border-radius:8px;padding:.45rem .9rem;cursor:pointer}
+#recoveryList{background:#f3f6f9;border-radius:10px;padding:12px;font-size:1.05rem;letter-spacing:.06em;user-select:all}
