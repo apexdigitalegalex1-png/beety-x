@@ -8,13 +8,18 @@
   var call = function (a, p) { return BX.call(a, p || {}); };
   var isSuper = function () { return !!(A.me && A.me.staff && A.me.staff.isSuper); };
 
-  var ROLE_AR = { super_admin: 'مدير عام', operations_manager: 'مدير العمليات', hr_manager: 'مدير الموارد البشرية', support_agent: 'موظف دعم العملاء', support_lead: 'مشرف الدعم', property_moderator: 'مراجع العقارات',
-    document_verifier: 'مسؤول توثيق المستندات', finance_officer: 'موظف مالي', finance_manager: 'مدير مالي', content_manager: 'مدير المحتوى والتسويق' };
+  var ROLE_AR = { super_admin: 'مدير عام', property_manager: 'مدير العقارات', verification_officer: 'مسؤول التوثيق', support_agent: 'موظف دعم العملاء', sales_agent: 'موظف مبيعات', finance_officer: 'موظف مالي', marketing_manager: 'مدير التسويق',
+    technical_support: 'موظف الدعم الفني', content_manager: 'مدير المحتوى', moderator: 'مشرف المحتوى', operations_manager: 'مدير العمليات', hr_manager: 'مدير الموارد البشرية', support_lead: 'مشرف الدعم', finance_manager: 'مدير مالي',
+    property_moderator: 'مراجع العقارات (قديم)', document_verifier: 'مسؤول توثيق المستندات (قديم)' };
+  var TIER_AR = { default: 'الأدوار الافتراضية العشرة', optional: 'أدوار اختيارية', custom: 'أدوار مخصّصة' };
   A.roleLabel = function (k) { return ROLE_AR[k] || (k ? String(k).replace(/^custom_/, '') : 'موظف'); };
-  var ROLE_DESC_AR = { super_admin: 'تحكّم كامل. الدور الوحيد الذي يدير الموظفين والأدوار والصلاحيات، ولا يُمنح من نماذج الموظفين.', operations_manager: 'يدير العمليات اليومية: العقارات والمستندات والتذاكر والمهام وطلبات الفريق.',
-    hr_manager: 'ملفات الموظفين والأقسام والإيقاف والمهام والطلبات. لا يضيف موظفين ولا يغيّر الأدوار.', support_agent: 'يرد على تذاكر الدعم. بلا هاتف أو بريد أو مستندات أو أموال.', support_lead: 'يُسند التذاكر ويغلقها ويرى بيانات تواصل العملاء وأداء الفريق.',
-    property_moderator: 'يراجع العقارات ويعتمدها. بلا مستندات وبلا أموال.', document_verifier: 'يراجع مستندات ملكية العقارات.', finance_officer: 'يراجع الدفعات والإثباتات ويطلب الاستردادات (المُنشئ).',
-    finance_manager: 'الاعتماد النهائي للدفعات والاستردادات (المُراجع). لا يعتمد ما بدأه بنفسه عند تفعيل الاعتماد المزدوج.', content_manager: 'إعدادات الموقع (غير المالية) والباقات والكوبونات.' };
+  var ROLE_DESC_AR = { super_admin: 'تحكّم كامل. الدور الوحيد الذي يدير الموظفين والأدوار والصلاحيات، ولا يُمنح من نماذج الموظفين.', property_manager: 'يراجع العقارات ويعتمدها (مع العنوان الخاص) ويدير مكتب طلبات العملاء: يرى كل الطلبات ويُسندها ويعيد إسنادها ويغيّر حالة أي طلب.',
+    verification_officer: 'يراجع مستندات ملكية العقارات. بلا أموال وبلا بيانات تواصل العملاء.', support_agent: 'يرد على تذاكر الدعم ويعمل على طلبات العملاء المسندة إليه. بلا هاتف أو بريد أو مستندات أو أموال.',
+    sales_agent: 'يعمل على طلبات العملاء (العملاء المحتملين) المسندة إليه، ويرى بيانات تواصل صاحب الطلب في طلباته فقط. قراءة فقط على العقارات.', finance_officer: 'يراجع الدفعات والإثباتات ويطلب الاستردادات (المُنشئ).',
+    marketing_manager: 'الباقات والكوبونات. بلا بيانات عملاء أو مالية.', technical_support: 'يعالج تذاكر الدعم الفني (رد وإغلاق). بلا مستندات أو أموال أو مكتب الطلبات.', content_manager: 'إعدادات الموقع والمحتوى (غير المالية) فقط.',
+    moderator: 'يعتمد العقارات أو يرفضها. لا يرى العنوان الخاص ولا المستندات ولا الطلبات ولا الأموال.', operations_manager: 'يدير العمليات اليومية: العقارات والمستندات والتذاكر وطلبات العملاء والمهام وطلبات الفريق.',
+    hr_manager: 'ملفات الموظفين والأقسام والإيقاف والمهام والطلبات. لا يضيف موظفين ولا يغيّر الأدوار.', support_lead: 'يُسند التذاكر ويغلقها ويُسند طلبات العملاء ويرى بيانات تواصل العملاء وأداء الفريق.',
+    finance_manager: 'الاعتماد النهائي للدفعات والاستردادات (المُراجع). لا يعتمد ما بدأه بنفسه عند تفعيل الاعتماد المزدوج.' };
   var STATUS = { active: 'نشط', suspended: 'موقوف', terminated: 'منتهي', todo: 'قيد الانتظار', in_progress: 'جارية', done: 'مكتملة', cancelled: 'ملغاة', pending: 'معلّق', approved: 'معتمد', rejected: 'مرفوض',
     open: 'مفتوحة', closed: 'مغلقة', ok: 'نجح', denied: 'مرفوض', error: 'فشل', verified: 'موثّق', pending_approval: 'بانتظار الاعتماد', awaiting_approval: 'بانتظار الاعتماد', pending_review: 'قيد المراجعة', refunded: 'مُسترد' };
   var PRIORITY = { low: 'منخفضة', normal: 'عادية', high: 'عالية', urgent: 'عاجلة' };
@@ -27,15 +32,15 @@
     'request.create': 'طلب موظف', 'request.decide': 'البتّ في طلب', 'ticket.assign': 'إسناد تذكرة', 'ticket.reply': 'رد على تذكرة', 'ticket.status': 'حالة تذكرة', 'document.verified': 'توثيق مستند', 'document.rejected': 'رفض مستند',
     'refund.request': 'طلب استرداد', 'approval.approve': 'اعتماد مالي', 'approval.reject': 'رفض اعتماد مالي', 'approval.makerChecker': 'منع الاعتماد الذاتي', 'finance.makerChecker': 'تغيير نظام الاعتماد المزدوج', 'payment.approve': 'تأكيد دفعة',
     'payment.reject': 'رفض دفعة', 'payment.approvalRequested': 'طلب اعتماد دفعة', 'auth.login.staff': 'دخول موظف', 'auth.mfa.enrolled': 'تفعيل التحقق بخطوتين', 'auth.mfa.failed': 'رمز تحقق خاطئ', 'auth.mfa.recoveryUsed': 'استخدام رمز استرداد',
-    'guard.selfModification': 'محاولة تعديل الذات', 'guard.lastSuperAdmin': 'حماية آخر مدير عام', 'guard.customerRouteOnStaff': 'محاولة على حساب موظف' };
+    'custreq.assign': 'إسناد طلب عميل', 'custreq.reassign': 'إعادة إسناد طلب عميل', 'custreq.status': 'حالة طلب عميل', 'custreq.status.denied': 'محاولة على طلب غير مسند', 'custreq.history.denied': 'محاولة اطّلاع على سجل طلب', 'audit.verify': 'فحص سلامة السجل', 'owner.resetStaffMfa': 'استرجاع التحقق بخطوتين (المالك)', 'owner.resetDefaultRoles': 'إعادة الأدوار الافتراضية (المالك)', 'guard.selfModification': 'محاولة تعديل الذات', 'guard.lastSuperAdmin': 'حماية آخر مدير عام', 'guard.customerRouteOnStaff': 'محاولة على حساب موظف' };
   var PERM_AR = { 'dashboard.view': 'رؤية لوحة المؤشرات', 'users.read': 'قائمة العملاء (بدون الهاتف والبريد)', 'users.sensitive.read': 'هاتف وبريد العملاء', 'users.suspend': 'إيقاف حسابات العملاء', 'properties.read': 'العقارات المعلّقة', 'properties.private.read': 'العنوان الخاص للعقار',
     'properties.moderate': 'اعتماد/رفض العقارات', 'documents.read': 'مستندات العقارات', 'documents.verify': 'توثيق المستندات', 'payments.read': 'المدفوعات (بدون الإثباتات)', 'payments.proofs.read': 'إثباتات الدفع', 'payments.review': 'مراجعة الدفعات (المُنشئ)',
     'payments.approve': 'الاعتماد النهائي للدفعات (المُراجع)', 'refunds.read': 'المستردات', 'refunds.request': 'طلب استرداد (المُنشئ)', 'refunds.approve': 'اعتماد الاستردادات (المُراجع)', 'finance.records.read': 'الفواتير والسجلات المالية', 'tickets.read': 'تذاكر الدعم',
     'tickets.reply': 'الرد على التذاكر', 'tickets.assign': 'إسناد التذاكر', 'tickets.close': 'إغلاق التذاكر', 'tasks.read.all': 'كل المهام', 'tasks.assign': 'إسناد المهام', 'tasks.manage': 'تعديل أي مهمة', 'requests.read.all': 'كل طلبات الموظفين', 'requests.decide': 'البتّ في طلبات الموظفين',
     'staff.read': 'قائمة الموظفين', 'staff.update': 'تعديل بيانات الموظف', 'staff.suspend': 'إيقاف/تفعيل الموظفين', 'departments.read': 'الأقسام', 'departments.manage': 'إدارة الأقسام', 'roles.read': 'رؤية الأدوار', 'audit.read': 'سجل نشاط الموظفين',
     'performance.read.all': 'أداء كل الموظفين', 'plans.manage': 'الباقات', 'coupons.manage': 'الكوبونات', 'settings.manage': 'إعدادات الموقع (غير المالية)', 'staff.create': 'إضافة موظفين', 'staff.role.assign': 'تغيير دور موظف', 'staff.terminate': 'إنهاء حساب موظف',
-    'staff.reset': 'إعادة تعيين كلمة المرور/التحقق', 'roles.manage': 'إدارة الأدوار والصلاحيات', 'finance.settings': 'إعدادات الاعتماد المزدوج' };
-  var GROUP_AR = { General: 'عام', Customers: 'العملاء', Properties: 'العقارات', Documents: 'المستندات', Finance: 'المالية', Support: 'الدعم', Tasks: 'المهام', Requests: 'الطلبات', Employees: 'الموظفون', Departments: 'الأقسام', Roles: 'الأدوار', Audit: 'التدقيق والأداء', Content: 'المحتوى' };
+    'staff.reset': 'إعادة تعيين كلمة المرور/التحقق', 'custreq.read': 'كل طلبات العملاء والعقارات 🔒', 'custreq.assign': 'إسناد طلبات العملاء', 'custreq.handle': 'العمل على الطلبات المسندة إليه', 'custreq.manage': 'تغيير حالة أي طلب وإغلاقه', 'roles.manage': 'إدارة الأدوار والصلاحيات', 'finance.settings': 'إعدادات الاعتماد المزدوج' };
+  var GROUP_AR = { General: 'عام', Customers: 'العملاء', Properties: 'العقارات', Documents: 'المستندات', Finance: 'المالية', Support: 'الدعم', Tasks: 'المهام', Requests: 'الطلبات', Employees: 'الموظفون', Departments: 'الأقسام', Roles: 'الأدوار', Audit: 'التدقيق والأداء', Content: 'المحتوى', 'Customer requests': 'طلبات العملاء' };
 
   // ---------- helpers ----------
   function select(name, options, value, extra) {
@@ -177,7 +182,7 @@
     var roles = await run(loadRoles), cat = await run(function () { return call('staff.role.catalog'); }); if (!roles || !cat) return;
     var groups = {}; cat.items.forEach(function (p) { (groups[p.group] = groups[p.group] || []).push(p); });
     var sup = isSuper(), holder = el('div');
-    var listBox = el('div', { class: 'row' });
+    var listBox = el('div', { class: 'role-list' });
     function permGrid(selected, editable) {
       var grid = el('div', { class: 'perm-grid' });
       Object.keys(groups).forEach(function (g) {
@@ -205,8 +210,12 @@
       holder.appendChild(card((A.roleLabel(r.key) === r.key ? r.name : A.roleLabel(r.key)) + ' · ' + r.members + ' موظف', [el('p', { class: 'muted', text: ROLE_DESC_AR[r.key] || r.description || '' }), grid, acts,
         sup ? null : el('p', { class: 'muted', text: 'عرض فقط: تعديل الأدوار والصلاحيات للمدير العام فقط.' })].filter(Boolean)));
     }
-    roles.forEach(function (r) { listBox.appendChild(btn((A.roleLabel(r.key) === r.key ? r.name : A.roleLabel(r.key)) + ' (' + r.members + ')' + (r.status === 'disabled' ? ' ⛔' : ''), 'ghost', function () { showRole(r); })); });
-    root.appendChild(card('الأدوار', [listBox])); root.appendChild(holder); showRole(roles.filter(function (r) { return r.key !== 'super_admin'; })[0] || roles[0]);
+    ['default', 'optional', 'custom'].forEach(function (tier) {
+      var of = roles.filter(function (r) { return r.tier === tier; }); if (!of.length) return;
+      listBox.appendChild(el('div', { class: 'tier-head', text: TIER_AR[tier] + ' (' + of.length + ')' }));
+      of.forEach(function (r) { listBox.appendChild(btn((A.roleLabel(r.key) === r.key ? r.name : A.roleLabel(r.key)) + ' (' + r.members + ')' + (r.status === 'disabled' ? ' ⛔' : ''), 'ghost', function () { showRole(r); })); });
+    });
+    root.appendChild(card('الأدوار', [el('p', { class: 'muted', text: 'الأدوار الاختيارية لا تحلّ محلّ الأدوار الافتراضية العشرة ويمكن تجاهلها.' }), listBox])); root.appendChild(holder); showRole(roles.filter(function (r) { return r.key !== 'super_admin'; })[0] || roles[0]);
     if (sup) {
       var newGrid = permGrid([], true);
       var f = el('form', { class: 'adm-form', novalidate: 'novalidate' }, [field('اسم الدور (إنجليزي أو عربي)', el('input', { name: 'name', required: 'required', maxlength: '60' })), field('الاسم بالعربية', el('input', { name: 'nameAr', maxlength: '60' })), field('الوصف', el('input', { name: 'description', maxlength: '300' })), newGrid, el('button', { type: 'submit', class: 'primary', text: 'إنشاء الدور' })]);
@@ -235,7 +244,9 @@
       if (logState.offset > 0) pager.appendChild(btn('السابق', 'ghost', function () { logState.offset = Math.max(0, logState.offset - LIM); return draw(); }));
       if (logState.offset + LIM < r.total) pager.appendChild(btn('التالي', 'ghost', function () { logState.offset += LIM; return draw(); }));
     }
-    root.appendChild(card('سجل النشاط', [row([who, res, act, from, to, btn('تطبيق', 'primary', function () { logState.offset = 0; return draw(); })]), el('p', { class: 'muted', text: 'لا تظهر هنا أرقام هواتف أو بريد أو مبالغ أو كلمات مرور أو رموز: تُحذف قبل الحفظ.' }), holder, pager])); await draw();
+    var integrity = el('p', { class: 'muted' });
+    var verifyBtn = isSuper() ? btn('فحص سلامة السجل', 'ghost', async function () { var v = await run(function () { return call('staff.audit.verify'); }); if (!v) return; integrity.textContent = v.ok ? 'السجل سليم: ' + v.chained + ' صفًّا مترابطًا' + (v.legacy ? ' (و' + v.legacy + ' قديمًا غير قابل للفحص)' : '') + '.' : 'تحذير: السجل غير سليم عند الصف ' + (v.firstBreak ? v.firstBreak.index : '?') + ' (' + (v.firstBreak ? v.firstBreak.reason : '') + ').'; }) : null;
+    root.appendChild(card('سجل النشاط', [row([who, res, act, from, to, btn('تطبيق', 'primary', function () { logState.offset = 0; return draw(); })].concat(verifyBtn ? [verifyBtn] : [])), integrity, el('p', { class: 'muted', text: 'لا تظهر هنا أرقام هواتف أو بريد أو مبالغ أو كلمات مرور أو رموز: تُحذف قبل الحفظ.' }), holder, pager])); await draw();
   });
 
   // ================= 7. Assigned tasks (+ my requests) =================
@@ -356,6 +367,55 @@
     if (can('refunds.read')) { var rf = await run(function () { return call('staff.refund.list', { limit: 50 }); }); if (rf) root.appendChild(card('المستردات', [rf.items.length ? table(['الدفعة', 'المبلغ', 'السبب', 'الحالة'], rf.items.map(function (x) { return [String(x.paymentId).slice(0, 12), A.money(x.amount), x.reason, badge(st(x.status), x.status)]; })) : empty('لا توجد مستردات.')])); }
     if (can('payments.proofs.read')) { var pr = await run(function () { return call('staff.proof.list', { limit: 50 }); }); if (pr) root.appendChild(card('إثباتات الدفع (بيانات حساسة، كل اطّلاع مُسجَّل)', [pr.items.length ? table(['الدفعة', 'الحالة', ''], pr.items.map(function (x) { return [String(x.paymentId).slice(0, 12), badge(st(x.status), x.status), x.storageKey ? el('a', { href: x.storageKey, target: '_blank', rel: 'noopener noreferrer', text: 'فتح الإثبات' }) : '—']; })) : empty('لا توجد إثباتات.')])); }
     if (can('finance.records.read')) { var inv = await run(function () { return call('staff.finance.invoices', { limit: 50 }); }); if (inv) root.appendChild(card('الفواتير', [inv.items.length ? table(['الرقم', 'المبلغ', 'التاريخ', 'الحالة'], inv.items.map(function (x) { return [x.number, A.money(x.amount), when(x.issuedAt), st(x.status)]; })) : empty('لا توجد فواتير.')])); }
+  });
+
+  // ================= customer / property requests desk (separate from staff requests and support tickets) =================
+  var HSTAT = { new: 'جديد', assigned: 'مُسند', in_progress: 'جارٍ العمل', waiting_customer: 'بانتظار العميل', resolved: 'تم الحل', closed: 'مغلق' };
+  var CRTYPE = { inquiry: 'استفسار', visit: 'طلب معاينة', offer: 'عرض سعر' }, CUSTSTAT = { open: 'مفتوح', accepted: 'مقبول من المالك', declined: 'مرفوض من المالك' };
+  reg('custreq', 'طلبات العملاء والعقارات', ['custreq.read', 'custreq.handle', 'custreq.assign', 'custreq.manage'], async function (root) {
+    var holder = el('div');
+    async function history(r) {
+      var h = await run(function () { return call('staff.custreq.history', { id: r.id }); }); if (!h) return; holder.textContent = '';
+      holder.appendChild(card('سجل الطلب: ' + (h.request.propertyTitle || r.id), [h.items.length ? table(['الوقت', 'الحدث', 'من', 'إلى', 'بواسطة', 'ملاحظة'], h.items.map(function (x) {
+        var kind = x.kind === 'assigned' ? 'إسناد' : x.kind === 'reassigned' ? 'إعادة إسناد' : 'تغيير حالة', conv = function (v, id) { return x.kind === 'status' ? (HSTAT[v] || v || '—') : ((id ? id + ' · ' : '') + (v || '—')); };
+        return [when(x.createdAt), kind, conv(x.from, x.fromEmployeeId), conv(x.to, x.toEmployeeId), (x.byEmployeeId ? x.byEmployeeId + ' · ' : '') + x.by, x.note || '—'];
+      })) : empty('لا توجد أحداث بعد.')]));
+    }
+    function statusButtons(r, manage) {
+      var acts = el('div', { class: 'row' }), opts = [['in_progress', 'بدء'], ['waiting_customer', 'بانتظار العميل'], ['resolved', 'تم الحل']];
+      if (manage) opts.push(['closed', 'إغلاق']);
+      opts.forEach(function (o) { if (o[0] !== r.handlingStatus && (r.assignedTo || o[0] === 'closed')) acts.appendChild(btn(o[1], 'ghost', async function () { if (await run(function () { return call('staff.custreq.setStatus', { id: r.id, status: o[0] }); })) { msg('تم تحديث الحالة.'); A.render(); } })); });
+      return acts;
+    }
+    if (can('custreq.handle')) {
+      var mine = await run(function () { return call('staff.custreq.mine'); }); if (!mine) return;
+      root.appendChild(card('طلباتي المسندة', [mine.items.length ? table(['العقار', 'النوع', 'الرسالة', 'صاحب الطلب', 'الحالة', ''], mine.items.map(function (r) {
+        var acts = statusButtons(r, can('custreq.manage')); acts.appendChild(btn('السجل', 'ghost', function () { return history(r); }));
+        return [r.propertyTitle || '—', CRTYPE[r.type] || r.type, r.message, r.requesterName + ' · ' + r.requesterPhone, badge(HSTAT[r.handlingStatus] || r.handlingStatus, r.handlingStatus), acts];
+      })) : empty('لا توجد طلبات مسندة إليك.')]));
+    }
+    if (can('custreq.read')) {
+      var assignees = can('custreq.assign') ? await run(function () { return call('staff.custreq.assignees'); }) : { items: [] }; if (!assignees) return;
+      var hs = select('hs', [['', 'كل الحالات']].concat(Object.keys(HSTAT).map(function (k) { return [k, HSTAT[k]]; }))), ty = select('ty', [['', 'كل الأنواع'], ['inquiry', 'استفسار'], ['visit', 'معاينة'], ['offer', 'عرض']]);
+      var un = el('input', { type: 'checkbox' }), tbl = el('div');
+      async function draw() {
+        var p = { limit: 100 }; if (hs.value) p.handlingStatus = hs.value; if (ty.value) p.type = ty.value; if (un.checked) p.unassigned = true;
+        var r = await run(function () { return call('staff.custreq.list', p); }); if (!r) return; tbl.textContent = '';
+        tbl.appendChild(r.items.length ? table(['العقار', 'النوع', 'الرسالة', 'صاحب الطلب', 'رد المالك', 'الحالة', 'المسؤول', ''], r.items.map(function (x) {
+          var acts = el('div', { class: 'row' });
+          if (can('custreq.assign') && x.handlingStatus !== 'closed') {
+            var as = select('as', [['', 'إسناد إلى…']].concat(assignees.items.filter(function (e) { return e.userId !== x.assignedTo; }).map(function (e) { return [e.userId, e.employeeId + ' · ' + e.name + ' (' + e.openRequests + ')']; })));
+            acts.appendChild(as); acts.appendChild(btn(x.assignedTo ? 'إعادة إسناد' : 'إسناد', 'primary', async function () { if (!as.value) return; if (await run(function () { return call('staff.custreq.assign', { id: x.id, assigneeId: as.value }); })) { msg('تم الإسناد.'); A.render(); } }));
+          }
+          if (can('custreq.manage')) { var sb = statusButtons(x, true); Array.prototype.slice.call(sb.children).forEach(function (c) { acts.appendChild(c); }); }
+          acts.appendChild(btn('السجل', 'ghost', function () { return history(x); }));
+          return [x.propertyTitle || '—', CRTYPE[x.type] || x.type, x.message, x.requesterName + ' · ' + x.requesterPhone, CUSTSTAT[x.status] || x.status, badge(HSTAT[x.handlingStatus] || x.handlingStatus, x.handlingStatus), x.assignedName ? (x.assignedEmployeeId + ' · ' + x.assignedName) : '—', acts];
+        })) : empty('لا توجد طلبات.'));
+      }
+      var lab = el('label', { class: 'chk' }, [un, el('span', { text: ' غير المسندة فقط' })]);
+      root.appendChild(card('كل طلبات العملاء والعقارات (بيانات حساسة، كل اطّلاع مُسجَّل)', [row([hs, ty, lab, btn('تطبيق', 'primary', draw)]), el('p', { class: 'muted', text: 'هذه الطلبات منفصلة عن طلبات الموظفين الداخلية وعن تذاكر الدعم. حالة «رد المالك» لا يغيّرها الموظفون.' }), tbl])); await draw();
+    }
+    root.appendChild(holder);
   });
 
   reg('performance', 'مؤشرات الأداء', null, async function (root) {
