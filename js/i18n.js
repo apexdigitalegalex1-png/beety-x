@@ -400,3 +400,16 @@ Object.assign(window.BX_I18N.en, {
   e_ASSIGNEE_CANNOT_REPLY: "This employee cannot handle tickets.",
   e_TICKET_CLOSED: "The ticket is closed."
 });
+/* Customer request desk errors (v0.6.1) */
+Object.assign(window.BX_I18N.ar, {
+  e_ALREADY_ASSIGNED: "الطلب مُسند لنفس الموظف بالفعل.",
+  e_ASSIGNEE_CANNOT_HANDLE: "هذا الموظف لا يملك صلاحية العمل على طلبات العملاء.",
+  e_REQUEST_CLOSED: "الطلب مغلق ولا يمكن إسناده.",
+  e_NOT_ASSIGNED: "أسند الطلب لموظف أولًا."
+});
+Object.assign(window.BX_I18N.en, {
+  e_ALREADY_ASSIGNED: "The request is already assigned to this employee.",
+  e_ASSIGNEE_CANNOT_HANDLE: "This employee cannot handle customer requests.",
+  e_REQUEST_CLOSED: "The request is closed and cannot be assigned.",
+  e_NOT_ASSIGNED: "Assign the request to an employee first."
+});
